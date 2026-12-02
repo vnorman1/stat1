@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor</title>
+  <meta name="description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és CSV adatbázis-generátor: lánc-, bázis- és tervviszonyszámok, mértani átlag és összehasonlító számítások javítókulccsal." />
+  <link rel="canonical" href="https://vnorman1.github.io/stat1/lanc-bazis-terv.html" />
+  <link rel="icon" type="image/png" href="./favicon-vpct.png" />
+  <link rel="apple-touch-icon" href="./favicon-vpct.png" />
+
+  <!-- OpenGraph / Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="hu_HU" />
+  <meta property="og:site_name" content="Statisztika I. — ZH Vizsgaszimulátor" />
+  <meta property="og:title" content="Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor" />
+  <meta property="og:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
+  <meta property="og:url" content="https://vnorman1.github.io/stat1/lanc-bazis-terv.html" />
+  <meta property="og:image" content="https://vnorman1.github.io/stat1/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor" />
+  <meta name="twitter:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
+  <meta name="twitter:image" content="https://vnorman1.github.io/stat1/og-image.png" />
+
+  <!-- Grotesk & Monospace Fonts (full Hungarian latin-ext support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Early Dark Mode Init (prevents flash across page navigation) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('stat_zh_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX CDN for crisp LaTeX formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      background-color: #fafafa;
+      color: #18181b;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.dark body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #18181b;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+    html.dark input[type="text"]:focus,
+    html.dark input[type="number"]:focus {
+      border-color: #e4e4e7;
+      box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.12);
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
+    html.dark .thin-scroll::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+    }
+    html.dark .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
+
+  <!-- Minimalist Top Header -->
+  <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight">
+          V%
+        </span>
+        <div>
+          <h1 class="font-display font-semibold text-lg tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
+            Lánc • Bázis • Terv Vizsgaszimulátor
+          </h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Dinamikus CSV-generátor • Kötelező régió/időszak szűrés • Viszonyszámok &amp; mértani közép
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="timerBox" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="timerDisplay">00:00</span>
+          <button id="resetTimerBtn" type="button" title="Óra nullázása" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
+        </div>
+
+        <button id="themeToggleBtn" type="button" title="Téma váltása (világos / sötét)" aria-label="Sötét mód váltása"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <button id="quickGenerateBtn" type="button" class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+          Új feladat generálása
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-6 py-12 space-y-12">
+
+    <!-- Compact Generator Configuration Panel -->
+    <section class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl">
+      <details id="configDetails">
+        <summary class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
+          <div>
+            <h2 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Feladat és CSV adatbázis beállítása
+            </h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Válassz témát, kérdésszámot (5 kérdéses éles Moodle ZH vagy teljes 7–9 kérdéses gyakorló) és szűrési módot.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
+            Beállítások ▾
+          </span>
+        </summary>
+
+        <div class="px-8 pb-8 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+
+            <!-- Custom Dropdown: Scenario -->
+            <div class="md:col-span-2">
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Adatbázis témája
+              </label>
+              <div id="scenarioDropdown" data-value="food_retail"></div>
+            </div>
+
+            <!-- Custom Dropdown: Question Set Mode -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Kérdéssor felépítése
+              </label>
+              <div id="questionModeDropdown" data-value="zh5"></div>
+            </div>
+
+            <!-- Custom Dropdown: Mandatory Filter Mode -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Kötelező szűrés típusa
+              </label>
+              <div id="filterModeDropdown" data-value="unit"></div>
+            </div>
+
+            <!-- Custom Dropdown: Time Series Span -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Idősor hossza a CSV-ben
+              </label>
+              <div id="yearSpanDropdown" data-value="classic_2000_2010"></div>
+            </div>
+
+            <!-- Custom Dropdown: CSV Delimiter -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                CSV oszlopelválasztó karakter
+              </label>
+              <div id="delimiterDropdown" data-value=";"></div>
+            </div>
+
+          </div>
+
+          <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+              Minden generált feladathoz <strong>kötelező szűrés</strong> tartozik (pl. egy adott régió), így Excel Kimutatásban a <span class="font-mono text-zinc-800 dark:text-zinc-200">Szűrők</span> mezőt mindig használni kell!
+            </p>
+            <button id="applyGenerateBtn" type="button" class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
+              Beállítások alkalmazása és generálás
+            </button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Exam Simulation Sheet (Moodle-inspired, matching chi2 index.html) -->
+    <section id="examSection" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
+
+      <!-- Exam Prompt Header -->
+      <div class="space-y-5 pb-8 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="examBadge" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
+              Vizsgafeladat #1
+            </span>
+            <span id="filterHighlightBadge" class="inline-flex items-center gap-1.5 text-xs font-mono text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 px-3 py-1 rounded-full">
+              Szűrés: —
+            </span>
+          </div>
+          <span id="datasetMetaBadge" class="text-xs font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+            —
+          </span>
+        </div>
+
+        <p id="examPromptText" class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
+          <!-- Populated dynamically -->
+        </p>
+
+        <div class="rounded-xl bg-zinc-50/90 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <strong class="text-zinc-800 dark:text-zinc-200">Formátum-emlékeztető (3. előadás):</strong> az egynemű viszonyszámok kifejezési formája <strong>százalékos (%)</strong>, de a <span class="font-mono text-zinc-800 dark:text-zinc-200">%</span> jelet NE írd be (pl. <span class="font-mono text-zinc-800 dark:text-zinc-200">122,17%</span> helyett <span class="font-mono font-semibold text-zinc-900 dark:text-zinc-100">122,17</span>).
+          </span>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center gap-3">
+          <button id="downloadCsvBtn" type="button"
+            class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 font-display font-semibold text-sm tracking-wide transition">
+            <span>ADATBÁZIS (.CSV)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+            </svg>
+          </button>
+
+          <button id="toggleCsvPreviewBtn" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-mono text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+            <span>CSV előnézet</span>
+          </button>
+
+          <button id="copyCsvBtn" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-mono text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+            <span>CSV másolása</span>
+          </button>
+
+          <span id="csvFilenameHint" class="text-xs font-mono text-zinc-400 dark:text-zinc-500 ml-1">
+            adatbazis.csv
+          </span>
+        </div>
+
+        <!-- Collapsible Live CSV Preview Box -->
+        <div id="csvPreviewBox" class="hidden pt-2">
+          <div class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 pb-2 mb-2 border-b border-zinc-800">
+              <span id="csvPreviewMeta">CSV minta</span>
+              <span>UTF-8 BOM</span>
+            </div>
+            <pre id="csvPreviewPre" class="whitespace-pre"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Questions Form -->
+      <form id="examForm" class="space-y-8" onsubmit="return false;">
+        <div id="questionsContainer" class="space-y-7">
+          <!-- Dynamically populated input questions -->
+        </div>
+
+        <!-- Action Bar -->
+        <div class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="checkAnswersBtn" type="button"
+              class="font-display font-medium text-sm px-6 py-3 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+              Válaszok ellenőrzése
+            </button>
+            <button id="toggleSolutionBtn" type="button"
+              class="font-display font-medium text-sm px-5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+              Megoldókulcs mutatása
+            </button>
+          </div>
+
+          <button id="exportHtmlBtn" type="button"
+            class="font-display font-medium text-sm px-4 py-3 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80 transition inline-flex items-center gap-2">
+            <span>answer-<span id="exportDateSlug">date</span>.html letöltése</span>
+            <span>↗</span>
+          </button>
+        </div>
+
+        <!-- Score Banner -->
+        <div id="scoreBanner" class="hidden rounded-2xl p-6 border"></div>
+      </form>
+    </section>
+
+    <!-- Full Step-by-Step Solution & Pivot Tables Section -->
+    <section id="solutionSection" class="hidden space-y-10">
+
+      <!-- Summary Metrics Card -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+          <div>
+            <h2 class="font-display font-semibold text-xl text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Részletes megoldókulcs és Kimutatás-levezetés
+            </h2>
+            <p id="solutionSubtitle" class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              Minden mutató a vizsgakövetelmény szerint 2 tizedesjegyre kerekítve (zárójelben a pontos számítás).
+            </p>
+          </div>
+          <button id="exportHtmlBtn2" type="button"
+            class="font-display text-xs font-medium px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+            Mentés HTML-ként (answer.html)
+          </button>
+        </div>
+
+        <div id="metricsSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+        <div class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
+          <h3 class="font-display font-semibold text-sm text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
+            Alkalmazott képletek (3–4. előadás: Viszonyszámok és Mértani közép)
+          </h3>
+          <div id="formulasBlock" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Table 1: Annual Time Series Pivot (Bázis, Lánc, Mértani közép, Tervfeladat, Tervteljesítés) -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="timeTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+              1. Éves idősor Kimutatás – Bázis, Lánc és Terv viszonyszámok
+            </h3>
+            <p id="timeTableSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              Szűrt Excel Kimutatás (Sorok: Év • Értékek: Tény és Terv összeg) a számított dinamikus és terv mutatókkal.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+              Sárga kiemelés: kérdésben szereplő év
+            </span>
+          </div>
+        </div>
+        <div id="timeSeriesTableContainer"></div>
+      </div>
+
+      <!-- Table 2: Item Breakdown Pivot (Megoszlási, Koordinációs, Súlyozott átlagár) -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div>
+          <h3 id="itemTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+            2. Kategóriák szerinti Kimutatás – Megoszlási és Koordinációs viszonyszámok
+          </h3>
+          <p id="itemTableSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Szűrt Excel Kimutatás kategóriánként összegezve, részarányokkal és koordinációs viszonyszámokkal.
+          </p>
+        </div>
+        <div id="itemBreakdownTableContainer"></div>
+      </div>
+
+      <!-- Table 3: Regional / Unit Comparison Control Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div>
+          <h3 id="unitTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+            3. Területi / Egység szerinti kontrolltábla (Szűrés ellenőrzése)
+          </h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Ha véletlenül elfelejtettél szűrni az Excel Kimutatásban, a „Végösszeg (szűretlen)” sor mutatja, milyen számot kaptál volna.
+          </p>
+        </div>
+        <div id="unitControlTableContainer"></div>
+      </div>
+
+      <!-- Excel Cheat Sheet -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
+        <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+          Magyar Excel lépésről lépésre puska ehhez a feladathoz
+        </h3>
+        <ol id="excelGuideList" class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
+      </div>
+
+    </section>
+
+    <footer class="pt-4 pb-36 text-center text-xs text-zinc-400 dark:text-zinc-500">
+      Statisztika I. • Viszonyszámok (Lánc • Bázis • Terv • Megoszlási • Koordinációs) gyakorló • GitHub Pages kompatibilis
+    </footer>
+
+  </main>
+
+  <!-- Floating Tool Switcher (GitHub Pages multi-tool navigation) -->
+  <nav aria-label="Feladattípus választó"
+    class="fixed bottom-5 right-5 z-50 flex flex-col items-stretch gap-1 p-1.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 shadow-lg shadow-zinc-900/10 dark:shadow-black/40">
+    <a href="./index.html"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">χ²</span>
+      <span>Khi-négyzet</span>
+    </a>
+    <a href="./lanc-bazis-terv.html" aria-current="page"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[10px] font-semibold">V%</span>
+      <span>Lánc • Bázis • Terv</span>
+    </a>
+    <a href="./leiro.html"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
+      <span>Leíró statisztika</span>
+    </a>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM DROPDOWN UI COMPONENT (Identical to chi2/index.html)
+    // =========================================================================
+
+    const customDropdownRegistry = new Map();
+
+    class CustomDropdown {
+      constructor(containerId, options, initialValue, onChange) {
+        this.container = document.getElementById(containerId);
+        this.options = options;
+        this.value = initialValue ?? (options[0] ? options[0].value : '');
+        this.onChange = onChange || (() => {});
+        this.isOpen = false;
+        this.render();
+        customDropdownRegistry.set(containerId, this);
+      }
+
+      getValue() {
+        return this.value;
+      }
+
+      setValue(val, silent = false) {
+        const found = this.options.find(o => o.value === val);
+        if (!found) return;
+        this.value = val;
+        this.container.dataset.value = val;
+        this.updateTriggerLabel();
+        this.updateActiveStyles();
+        if (!silent) this.onChange(val);
+      }
+
+      render() {
+        this.container.classList.add('relative', 'select-none');
+        const currentOpt = this.options.find(o => o.value === this.value) || this.options[0];
+
+        this.container.innerHTML = `
+          <button type="button" data-dd-trigger
+            class="w-full flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/60 hover:bg-white dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 px-4 py-2.5 text-left text-sm text-zinc-900 dark:text-zinc-100 transition focus:outline-none">
+            <span data-dd-label class="truncate">${currentOpt ? currentOpt.label : ''}</span>
+            <svg data-dd-chevron class="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div data-dd-menu
+            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-50 max-h-64 overflow-y-auto thin-scroll">
+            ${this.options.map(opt => `
+              <button type="button" data-dd-opt="${opt.value}"
+                class="w-full flex items-center justify-between gap-3 px-4 py-2 text-left text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800/80">
+                <span class="truncate">${opt.label}</span>
+                <span data-dd-check class="text-xs font-mono text-zinc-900 dark:text-zinc-100 ${opt.value === this.value ? 'opacity-100' : 'opacity-0'}">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        this.triggerBtn = this.container.querySelector('[data-dd-trigger]');
+        this.labelSpan = this.container.querySelector('[data-dd-label]');
+        this.chevron = this.container.querySelector('[data-dd-chevron]');
+        this.menu = this.container.querySelector('[data-dd-menu]');
+        this.updateActiveStyles();
+
+        this.triggerBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (this.isOpen) {
+            this.close();
+          } else {
+            closeAllCustomDropdowns();
+            this.open();
+          }
+        });
+
+        this.menu.querySelectorAll('[data-dd-opt]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const v = btn.getAttribute('data-dd-opt');
+            this.setValue(v);
+            this.close();
+          });
+        });
+      }
+
+      updateTriggerLabel() {
+        const currentOpt = this.options.find(o => o.value === this.value);
+        if (currentOpt && this.labelSpan) {
+          this.labelSpan.textContent = currentOpt.label;
+        }
+      }
+
+      updateActiveStyles() {
+        if (!this.menu) return;
+        this.menu.querySelectorAll('[data-dd-opt]').forEach(btn => {
+          const active = btn.getAttribute('data-dd-opt') === this.value;
+          btn.classList.toggle('bg-zinc-100/80', active);
+          btn.classList.toggle('dark:bg-zinc-800', active);
+          btn.classList.toggle('font-medium', active);
+          btn.classList.toggle('text-zinc-950', active);
+          btn.classList.toggle('dark:text-white', active);
+          btn.classList.toggle('text-zinc-700', !active);
+          btn.classList.toggle('dark:text-zinc-300', !active);
+          const chk = btn.querySelector('[data-dd-check]');
+          if (chk) {
+            chk.classList.toggle('opacity-100', active);
+            chk.classList.toggle('opacity-0', !active);
+          }
+        });
+      }
+
+      open() {
+        this.isOpen = true;
+        this.menu.classList.remove('hidden');
+        this.chevron.classList.add('rotate-180');
+        this.triggerBtn.classList.add('border-zinc-900', 'dark:border-zinc-400', 'bg-white', 'dark:bg-zinc-800', 'ring-2', 'ring-zinc-900/10', 'dark:ring-zinc-100/10');
+      }
+
+      close() {
+        this.isOpen = false;
+        this.menu.classList.add('hidden');
+        this.chevron.classList.remove('rotate-180');
+        this.triggerBtn.classList.remove('border-zinc-900', 'dark:border-zinc-400', 'bg-white', 'dark:bg-zinc-800', 'ring-2', 'ring-zinc-900/10', 'dark:ring-zinc-100/10');
+      }
+    }
+
+    function closeAllCustomDropdowns() {
+      customDropdownRegistry.forEach(dd => dd.close());
+    }
+
+    document.addEventListener('click', closeAllCustomDropdowns);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAllCustomDropdowns();
+    });
+
+    // =========================================================================
+    // 2. NUMBER FORMATTING & PRECISION HELPERS
+    // =========================================================================
+
+    function round2(val) {
+      const sign = val < 0 ? -1 : 1;
+      return sign * Math.round((Math.abs(val) + 1e-12) * 100) / 100;
+    }
+
+    function fmtHu(val, digits = 2) {
+      return Number(val).toFixed(digits).replace('.', ',');
+    }
+
+    function fmtIntHu(val) {
+      return Math.round(val).toLocaleString('hu-HU');
+    }
+
+    function parseHuFloat(raw) {
+      if (typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/\s+/g, '').replace('%', '').replace(',', '.');
+      if (cleaned === '') return NaN;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function randBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // =========================================================================
+    // 3. REALISTIC ZH SCENARIOS (Including Classic Food Retail 7-Column CSV)
+    // =========================================================================
+
+    const HUNGARIAN_REGIONS = [
+      { label: 'Dél-Alföld', promptPhrase: 'a dél-alföldi régió', inPhrase: 'a dél-alföldi régióban', scale: 1.00 },
+      { label: 'Dél-Dunántúl', promptPhrase: 'a dél-dunántúli régió', inPhrase: 'a dél-dunántúli régióban', scale: 0.72 },
+      { label: 'Észak-Alföld', promptPhrase: 'az észak-alföldi régió', inPhrase: 'az észak-alföldi régióban', scale: 1.14 },
+      { label: 'Észak-Magyarország', promptPhrase: 'az észak-magyarországi régió', inPhrase: 'az észak-magyarországi régióban', scale: 0.94 },
+      { label: 'Közép-Dunántúl', promptPhrase: 'a közép-dunántúli régió', inPhrase: 'a közép-dunántúli régióban', scale: 0.82 },
+      { label: 'Közép-Magyarország', promptPhrase: 'a közép-magyarországi régió', inPhrase: 'a közép-magyarországi régióban', scale: 2.08 },
+      { label: 'Nyugat-Dunántúl', promptPhrase: 'a nyugat-dunántúli régió', inPhrase: 'a nyugat-dunántúli régióban', scale: 0.74 },
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 'food_retail',
+        title: 'Élelmiszer-forgalom régiók és árucikkek szerint (Év;Régió;Árucikk;Forgalom – Klasszikus ZH)',
+        headers: ['Év', 'Régió', 'Árucikk', 'Forgalom (kg/év)', 'Ár (Ft/kg)', 'Önköltség (Ft/kg)', 'Terv_Forgalom (kg/év)'],
+        unitCol: 'Régió',
+        itemCol: 'Árucikk',
+        actualCol: 'Forgalom (kg/év)',
+        priceCol: 'Ár (Ft/kg)',
+        costCol: 'Önköltség (Ft/kg)',
+        planCol: 'Terv_Forgalom (kg/év)',
+        metricNoun: 'forgalom',
+        metricNounArticle: 'a',
+        metricFrom: 'forgalomból',
+        metricPossessive: 'forgalmának',
+        volUnit: 'kg',
+        priceUnit: 'Ft/kg',
+        units: HUNGARIAN_REGIONS,
+        items: [
+          { label: 'Kenyér', article: 'a', lower: 'kenyér', baseVol: 142000, volTrend: 1.048, basePrice: 118, priceTrend: 1.096 },
+          { label: 'Paradicsom', article: 'a', lower: 'paradicsom', baseVol: 138000, volTrend: 1.021, basePrice: 156, priceTrend: 1.095 },
+          { label: 'Csirkemell', article: 'a', lower: 'csirkemell', baseVol: 26300, volTrend: 0.971, basePrice: 965, priceTrend: 1.024 },
+          { label: 'Sertéscomb', article: 'a', lower: 'sertéscomb', baseVol: 39800, volTrend: 0.981, basePrice: 1095, priceTrend: 1.013 },
+          { label: 'Marhahús', article: 'a', lower: 'marhahús', baseVol: 13000, volTrend: 0.961, basePrice: 1240, priceTrend: 1.048 },
+          { label: 'Trappista sajt', article: 'a', lower: 'trappista sajt', baseVol: 13800, volTrend: 1.021, basePrice: 1015, priceTrend: 1.041 },
+          { label: 'Császár szalonna', article: 'a', lower: 'császár szalonna', baseVol: 12800, volTrend: 0.951, basePrice: 510, priceTrend: 1.033 },
+          { label: 'Szendvics sonka', article: 'a', lower: 'szendvics sonka', baseVol: 11200, volTrend: 1.030, basePrice: 745, priceTrend: 1.034 },
+          { label: 'Őrölt kávé', article: 'az', lower: 'őrölt kávé', baseVol: 2400, volTrend: 1.046, basePrice: 780, priceTrend: 1.047 },
+          { label: 'Kaliforniai paprika', article: 'a', lower: 'kaliforniai paprika', baseVol: 139000, volTrend: 1.031, basePrice: 410, priceTrend: 1.069 },
+          { label: 'Banán', article: 'a', lower: 'banán', baseVol: 3400, volTrend: 1.049, basePrice: 232, priceTrend: 1.051 },
+        ],
+      },
+      {
+        id: 'agri_crops',
+        title: 'Szántóföldi növénytermesztés régiók és kultúrák szerint (Év;Régió;Kultúra;Termés)',
+        headers: ['Év', 'Régió', 'Kultúra', 'Termés (t/év)', 'Ár (Ft/t)', 'Önköltség (Ft/t)', 'Terv_Termés (t/év)'],
+        unitCol: 'Régió',
+        itemCol: 'Kultúra',
+        actualCol: 'Termés (t/év)',
+        priceCol: 'Ár (Ft/t)',
+        costCol: 'Önköltség (Ft/t)',
+        planCol: 'Terv_Termés (t/év)',
+        metricNoun: 'termés',
+        metricNounArticle: 'a',
+        metricFrom: 'termésből',
+        metricPossessive: 'termésének',
+        volUnit: 't',
+        priceUnit: 'Ft/t',
+        units: HUNGARIAN_REGIONS,
+        items: [
+          { label: 'Őszi búza', article: 'az', lower: 'őszi búza', baseVol: 185000, volTrend: 1.024, basePrice: 42000, priceTrend: 1.062 },
+          { label: 'Kukorica', article: 'a', lower: 'kukorica', baseVol: 210000, volTrend: 1.031, basePrice: 39500, priceTrend: 1.065 },
+          { label: 'Napraforgó', article: 'a', lower: 'napraforgó', baseVol: 68000, volTrend: 1.042, basePrice: 88000, priceTrend: 1.058 },
+          { label: 'Őszi káposztarepce', article: 'az', lower: 'őszi káposztarepce', baseVol: 34000, volTrend: 1.038, basePrice: 96000, priceTrend: 1.055 },
+          { label: 'Tavaszi árpa', article: 'a', lower: 'tavaszi árpa', baseVol: 41000, volTrend: 0.985, basePrice: 38000, priceTrend: 1.052 },
+          { label: 'Cukorrépa', article: 'a', lower: 'cukorrépa', baseVol: 52000, volTrend: 0.972, basePrice: 14500, priceTrend: 1.044 },
+          { label: 'Szója', article: 'a', lower: 'szója', baseVol: 14500, volTrend: 1.054, basePrice: 105000, priceTrend: 1.059 },
+          { label: 'Lucerna', article: 'a', lower: 'lucerna', baseVol: 29000, volTrend: 0.992, basePrice: 28000, priceTrend: 1.046 },
+          { label: 'Burgonya', article: 'a', lower: 'burgonya', baseVol: 22000, volTrend: 0.968, basePrice: 64000, priceTrend: 1.068 },
+        ],
+      },
+      {
+        id: 'electronics_retail',
+        title: 'Műszaki áruházlánc értékesítése régiók szerint (Év;Régió;Termékcsoport;Eladás)',
+        headers: ['Év', 'Régió', 'Termékcsoport', 'Eladás (db/év)', 'Ár (Ft/db)', 'Önköltség (Ft/db)', 'Terv_Eladás (db/év)'],
+        unitCol: 'Régió',
+        itemCol: 'Termékcsoport',
+        actualCol: 'Eladás (db/év)',
+        priceCol: 'Ár (Ft/db)',
+        costCol: 'Önköltség (Ft/db)',
+        planCol: 'Terv_Eladás (db/év)',
+        metricNoun: 'eladás',
+        metricNounArticle: 'az',
+        metricFrom: 'eladásból',
+        metricPossessive: 'eladásának',
+        volUnit: 'db',
+        priceUnit: 'Ft/db',
+        units: HUNGARIAN_REGIONS,
+        items: [
+          { label: 'Okostelefon', article: 'az', lower: 'okostelefon', baseVol: 42000, volTrend: 1.055, basePrice: 115000, priceTrend: 1.045 },
+          { label: 'Laptop', article: 'a', lower: 'laptop', baseVol: 16500, volTrend: 1.038, basePrice: 235000, priceTrend: 1.038 },
+          { label: 'Televízió', article: 'a', lower: 'televízió', baseVol: 19200, volTrend: 1.018, basePrice: 168000, priceTrend: 1.029 },
+          { label: 'Mosógép', article: 'a', lower: 'mosógép', baseVol: 11400, volTrend: 1.014, basePrice: 128000, priceTrend: 1.041 },
+          { label: 'Hűtőszekrény', article: 'a', lower: 'hűtőszekrény', baseVol: 9800, volTrend: 1.012, basePrice: 154000, priceTrend: 1.044 },
+          { label: 'Porszívó', article: 'a', lower: 'porszívó', baseVol: 21500, volTrend: 1.029, basePrice: 48000, priceTrend: 1.036 },
+          { label: 'Kávéfőző', article: 'a', lower: 'kávéfőző', baseVol: 17800, volTrend: 1.044, basePrice: 62000, priceTrend: 1.042 },
+          { label: 'Táblagép', article: 'a', lower: 'táblagép', baseVol: 12600, volTrend: 0.982, basePrice: 98000, priceTrend: 1.032 },
+          { label: 'Monitor', article: 'a', lower: 'monitor', baseVol: 14300, volTrend: 1.033, basePrice: 74000, priceTrend: 1.031 },
+        ],
+      },
+      {
+        id: 'building_materials',
+        title: 'Építőanyag-forgalom telephelyek és termékek szerint (Év;Telephely;Termék;Forgalom)',
+        headers: ['Év', 'Telephely', 'Termék', 'Forgalom (t/év)', 'Ár (Ft/t)', 'Önköltség (Ft/t)', 'Terv_Forgalom (t/év)'],
+        unitCol: 'Telephely',
+        itemCol: 'Termék',
+        actualCol: 'Forgalom (t/év)',
+        priceCol: 'Ár (Ft/t)',
+        costCol: 'Önköltség (Ft/t)',
+        planCol: 'Terv_Forgalom (t/év)',
+        metricNoun: 'forgalom',
+        metricNounArticle: 'a',
+        metricFrom: 'forgalomból',
+        metricPossessive: 'forgalmának',
+        volUnit: 't',
+        priceUnit: 'Ft/t',
+        units: [
+          { label: 'Debrecen', promptPhrase: 'a debreceni telephely', inPhrase: 'a debreceni telephelyen', scale: 1.18 },
+          { label: 'Budapest', promptPhrase: 'a budapesti telephely', inPhrase: 'a budapesti telephelyen', scale: 2.05 },
+          { label: 'Győr', promptPhrase: 'a győri telephely', inPhrase: 'a győri telephelyen', scale: 0.95 },
+          { label: 'Szeged', promptPhrase: 'a szegedi telephely', inPhrase: 'a szegedi telephelyen', scale: 0.92 },
+          { label: 'Pécs', promptPhrase: 'a pécsi telephely', inPhrase: 'a pécsi telephelyen', scale: 0.78 },
+          { label: 'Miskolc', promptPhrase: 'a miskolci telephely', inPhrase: 'a miskolci telephelyen', scale: 0.86 },
+          { label: 'Nyíregyháza', promptPhrase: 'a nyíregyházi telephely', inPhrase: 'a nyíregyházi telephelyen', scale: 0.84 },
+        ],
+        items: [
+          { label: 'Cement', article: 'a', lower: 'cement', baseVol: 48000, volTrend: 1.032, basePrice: 38000, priceTrend: 1.064 },
+          { label: 'Égetett tégla', article: 'az', lower: 'égetett tégla', baseVol: 62000, volTrend: 1.021, basePrice: 29000, priceTrend: 1.058 },
+          { label: 'Betonacél', article: 'a', lower: 'betonacél', baseVol: 19500, volTrend: 1.041, basePrice: 215000, priceTrend: 1.069 },
+          { label: 'Tetőcserép', article: 'a', lower: 'tetőcserép', baseVol: 16800, volTrend: 1.015, basePrice: 54000, priceTrend: 1.052 },
+          { label: 'Hőszigetelő lemez', article: 'a', lower: 'hőszigetelő lemez', baseVol: 8400, volTrend: 1.062, basePrice: 185000, priceTrend: 1.056 },
+          { label: 'Gipszkarton', article: 'a', lower: 'gipszkarton', baseVol: 14200, volTrend: 1.037, basePrice: 68000, priceTrend: 1.049 },
+          { label: 'Csemperagasztó', article: 'a', lower: 'csemperagasztó', baseVol: 11600, volTrend: 1.028, basePrice: 76000, priceTrend: 1.051 },
+          { label: 'Zúzottkő', article: 'a', lower: 'zúzottkő', baseVol: 74000, volTrend: 1.019, basePrice: 8500, priceTrend: 1.055 },
+          { label: 'Fűrészáru', article: 'a', lower: 'fűrészáru', baseVol: 15400, volTrend: 0.986, basePrice: 112000, priceTrend: 1.062 },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // 4. DYNAMIC DATASET & EXAM QUESTION GENERATOR
+    // =========================================================================
+
+    function resolveYearSpan(spanMode) {
+      if (spanMode === 'classic_2000_2010') {
+        return Array.from({ length: 11 }, (_, i) => 2000 + i);
+      }
+      if (spanMode === 'modern_2015_2025') {
+        return Array.from({ length: 11 }, (_, i) => 2015 + i);
+      }
+      if (spanMode === 'compact_8') {
+        const start = 2016;
+        return Array.from({ length: 8 }, (_, i) => start + i);
+      }
+      // Random 8..12 years
+      const len = 8 + Math.floor(Math.random() * 5);
+      const startChoices = [2000, 2005, 2010, 2012, 2014, 2015];
+      const start = pickRandom(startChoices);
+      return Array.from({ length: len }, (_, i) => start + i);
+    }
+
+    function aggregateSubset(records, years, items) {
+      const yearMap = new Map();
+      years.forEach(y => {
+        yearMap.set(y, { year: y, actual: 0, plan: 0, revenue: 0 });
+      });
+
+      const itemMap = new Map();
+      items.forEach((it, idx) => {
+        itemMap.set(idx, { item: it, idx, actual: 0, plan: 0, revenue: 0 });
+      });
+
+      let totalActual = 0;
+      let totalPlan = 0;
+      let totalRevenue = 0;
+
+      for (const rec of records) {
+        const yBucket = yearMap.get(rec.year);
+        if (!yBucket) continue;
+        yBucket.actual += rec.actual;
+        yBucket.plan += rec.plan;
+        yBucket.revenue += rec.actual * rec.price;
+
+        const iBucket = itemMap.get(rec.itemIdx);
+        iBucket.actual += rec.actual;
+        iBucket.plan += rec.plan;
+        iBucket.revenue += rec.actual * rec.price;
+
+        totalActual += rec.actual;
+        totalPlan += rec.plan;
+        totalRevenue += rec.actual * rec.price;
+      }
+
+      const yearSeries = years.map(y => yearMap.get(y));
+      const itemSeries = items.map((_, idx) => itemMap.get(idx));
+
+      // Compute chain ratios (as coefficients and %)
+      const chainCoeffs = [];
+      for (let i = 0; i < yearSeries.length; i++) {
+        if (i === 0) {
+          yearSeries[i].chainPct = null;
+          yearSeries[i].vtfPct = null;
+        } else {
+          const prevActual = yearSeries[i - 1].actual;
+          const c = yearSeries[i].actual / prevActual;
+          chainCoeffs.push(c);
+          yearSeries[i].chainPct = c * 100;
+          yearSeries[i].vtfPct = (yearSeries[i].plan / prevActual) * 100;
+        }
+        yearSeries[i].vttPct = (yearSeries[i].actual / yearSeries[i].plan) * 100;
+      }
+
+      const nIntervals = yearSeries.length - 1;
+      const firstActual = yearSeries[0].actual;
+      const lastActual = yearSeries[yearSeries.length - 1].actual;
+      const geomMeanPct = Math.pow(lastActual / firstActual, 1 / nIntervals) * 100;
+
+      // Also compute geometric mean from 2-decimal rounded chain percentages (in case student used rounded cells)
+      let prodRounded = 1.0;
+      for (const c of chainCoeffs) {
+        prodRounded *= round2(c * 100) / 100;
+      }
+      const altGeomMeanPct = Math.pow(prodRounded, 1 / nIntervals) * 100;
+
+      return {
+        yearSeries,
+        itemSeries,
+        totalActual,
+        totalPlan,
+        totalRevenue,
+        geomMeanPct,
+        altGeomMeanPct,
+        nIntervals,
+      };
+    }
+
+    function generateExamInstance(config) {
+      const scenario = config.scenarioId === 'random'
+        ? pickRandom(SCENARIOS)
+        : SCENARIOS.find(s => s.id === config.scenarioId) || SCENARIOS[0];
+
+      const allYears = resolveYearSpan(config.yearSpan);
+      const units = scenario.units;
+      const items = scenario.items;
+
+      // Determine independent unit-level and unit×item-level trajectories so filtering is ALWAYS decisive
+      const unitProfiles = units.map(u => ({
+        scaleJitter: u.scale * randBetween(0.88, 1.14),
+        annualDrift: randBetween(-0.016, 0.024),
+        itemMix: items.map(() => randBetween(0.72, 1.32)),
+      }));
+
+      const globalTrendShift = randBetween(-0.012, 0.018);
+
+      const records = [];
+      const csvRows = [];
+
+      for (let yIdx = 0; yIdx < allYears.length; yIdx++) {
+        const year = allYears[yIdx];
+        for (let uIdx = 0; uIdx < units.length; uIdx++) {
+          const unit = units[uIdx];
+          const uProf = unitProfiles[uIdx];
+
+          for (let iIdx = 0; iIdx < items.length; iIdx++) {
+            const item = items[iIdx];
+            const itemAnnualGrowth = Math.max(0.92, item.volTrend + uProf.annualDrift + globalTrendShift);
+            const expectedVol = item.baseVol * uProf.scaleJitter * uProf.itemMix[iIdx] * Math.pow(itemAnnualGrowth, yIdx);
+            const actual = Math.max(25, Math.round(expectedVol * randBetween(0.955, 1.045)));
+
+            // Plan volume: realistic deviation around actual (-14% to +16%), avoiding exact 1.0000
+            let planFactor = randBetween(0.87, 1.15);
+            if (Math.abs(planFactor - 1.0) < 0.018) planFactor += 0.045;
+            const plan = Math.max(20, Math.round(actual * planFactor));
+
+            const priceGrowth = item.priceTrend * randBetween(0.992, 1.008);
+            const price = Math.max(15, Math.round(item.basePrice * Math.pow(priceGrowth, yIdx) * randBetween(0.93, 1.08)));
+            const cost = Math.max(10, Math.round(price * randBetween(0.66, 0.94)));
+
+            records.push({
+              year,
+              yIdx,
+              uIdx,
+              unitLabel: unit.label,
+              itemIdx: iIdx,
+              itemLabel: item.label,
+              actual,
+              price,
+              cost,
+              plan,
+            });
+
+            csvRows.push([
+              String(year),
+              unit.label,
+              item.label,
+              String(actual),
+              String(price),
+              String(cost),
+              String(plan),
+            ]);
+          }
+        }
+      }
+
+      // Mandatory Filter selection
+      const targetUnitIdx = Math.floor(Math.random() * units.length);
+      const targetUnit = units[targetUnitIdx];
+
+      let useSubYears = false;
+      if (config.filterMode === 'unit_years') {
+        useSubYears = true;
+      } else if (config.filterMode === 'random') {
+        useSubYears = Math.random() < 0.35;
+      }
+
+      let activeYears = allYears;
+      if (useSubYears && allYears.length >= 8) {
+        const startOffset = 1 + Math.floor(Math.random() * 2); // e.g. 2001 or 2002
+        const endOffset = 1 + Math.floor(Math.random() * 2);   // e.g. 2008 or 2009
+        activeYears = allYears.slice(startOffset, allYears.length - endOffset);
+      }
+      const activeYearSet = new Set(activeYears);
+
+      const filteredRecords = records.filter(
+        r => r.uIdx === targetUnitIdx && activeYearSet.has(r.year)
+      );
+      const unfilteredActiveYearRecords = records.filter(
+        r => activeYearSet.has(r.year)
+      );
+
+      const agg = aggregateSubset(filteredRecords, activeYears, items);
+      const unfiltAgg = aggregateSubset(unfilteredActiveYearRecords, activeYears, items);
+
+      // Compute per-unit totals over activeYears (for Control Table & Territorial comparison)
+      const unitTotals = units.map((u, idx) => {
+        const recs = records.filter(r => r.uIdx === idx && activeYearSet.has(r.year));
+        let sumAct = 0;
+        let sumPln = 0;
+        for (const r of recs) {
+          sumAct += r.actual;
+          sumPln += r.plan;
+        }
+        return { unit: u, idx, actual: sumAct, plan: sumPln };
+      });
+
+      // Pick years & items for questions
+      const m = activeYears.length;
+      // Base year index: one of the early years (0, 1, or 2), target year index: one of the later years (m-3 .. m-1)
+      const baseYIdx = Math.floor(Math.random() * Math.min(3, m - 3));
+      const targetYIdx = Math.max(baseYIdx + 2, m - 1 - Math.floor(Math.random() * Math.min(3, m - 3)));
+      const baseYear = activeYears[baseYIdx];
+      const targetYear = activeYears[targetYIdx];
+
+      // Add basis ratio column to agg.yearSeries relative to baseYear
+      const baseYearActual = agg.yearSeries[baseYIdx].actual;
+      agg.yearSeries.forEach(ys => {
+        ys.basisPct = (ys.actual / baseYearActual) * 100;
+      });
+
+      // Chain ratio year index (pick a middle-to-late year >= 1, distinct from targetYIdx if possible)
+      const chainCandidates = [];
+      for (let i = 1; i < m; i++) {
+        if (i !== targetYIdx || m <= 3) chainCandidates.push(i);
+      }
+      const chainYIdx = pickRandom(chainCandidates);
+      const chainYear = activeYears[chainYIdx];
+
+      // Plan ratio year index (classic ZH uses last year e.g. 2010 ~70% of the time, or another year >= 1)
+      const planYIdx = Math.random() < 0.68 ? (m - 1) : (2 + Math.floor(Math.random() * (m - 2)));
+      const planYear = activeYears[planYIdx];
+
+      // Megoszlási item: pick any item
+      const shareItemIdx = Math.floor(Math.random() * items.length);
+      const shareItem = items[shareItemIdx];
+
+      // Koordinációs pair: pick two distinct items (numIdx, coordBaseIdx)
+      const coordIndices = items.map((_, i) => i).filter(i => i !== shareItemIdx);
+      const coordNumIdx = pickRandom(coordIndices);
+      const coordBaseIdx = pickRandom(items.map((_, i) => i).filter(i => i !== coordNumIdx));
+      const coordNumItem = items[coordNumIdx];
+      const coordBaseItem = items[coordBaseIdx];
+      const mentionBaseFirst = Math.random() < 0.5;
+      const firstMentioned = mentionBaseFirst ? coordBaseItem : coordNumItem;
+      const secondMentioned = mentionBaseFirst ? coordNumItem : coordBaseItem;
+
+      // Add coordination ratio column to agg.itemSeries relative to coordBaseIdx
+      const coordBaseActual = agg.itemSeries[coordBaseIdx].actual;
+      agg.itemSeries.forEach(is => {
+        is.sharePct = (is.actual / agg.totalActual) * 100;
+        is.coordPct = (is.actual / coordBaseActual) * 100;
+        is.weightedPrice = is.revenue / is.actual;
+      });
+
+      // Weighted average price item (for master9 mode)
+      const priceItemIdx = pickRandom(items.map((_, i) => i));
+      const priceItem = items[priceItemIdx];
+      const priceItemSimpleAvg = (() => {
+        const recs = filteredRecords.filter(r => r.itemIdx === priceItemIdx);
+        return recs.reduce((acc, r) => acc + r.price, 0) / recs.length;
+      })();
+
+      // Territorial comparison base unit (for master9 mode)
+      const compUnitIdx = pickRandom(units.map((_, i) => i).filter(i => i !== targetUnitIdx));
+      const compUnit = units[compUnitIdx];
+
+      // Exact values & common mistake traps
+      const basisExactPct = (agg.yearSeries[targetYIdx].actual / agg.yearSeries[baseYIdx].actual) * 100;
+      const basisUnfiltPct = (unfiltAgg.yearSeries[targetYIdx].actual / unfiltAgg.yearSeries[baseYIdx].actual) * 100;
+      const basisInvertedPct = (agg.yearSeries[baseYIdx].actual / agg.yearSeries[targetYIdx].actual) * 100;
+
+      const chainExactPct = agg.yearSeries[chainYIdx].chainPct;
+      const chainUnfiltPct = unfiltAgg.yearSeries[chainYIdx].chainPct;
+      const chainInvertedPct = (agg.yearSeries[chainYIdx - 1].actual / agg.yearSeries[chainYIdx].actual) * 100;
+
+      const geomExactPct = agg.geomMeanPct;
+      const geomUnfiltPct = unfiltAgg.geomMeanPct;
+
+      const shareExactPct = agg.itemSeries[shareItemIdx].sharePct;
+      const shareUnfiltPct = unfiltAgg.totalActual > 0
+        ? (unfiltAgg.itemSeries[shareItemIdx].actual / unfiltAgg.totalActual) * 100
+        : 0;
+
+      const coordExactPct = agg.itemSeries[coordNumIdx].coordPct;
+      const coordInvertedPct = (agg.itemSeries[coordBaseIdx].actual / agg.itemSeries[coordNumIdx].actual) * 100;
+      const coordUnfiltPct = (unfiltAgg.itemSeries[coordNumIdx].actual / unfiltAgg.itemSeries[coordBaseIdx].actual) * 100;
+
+      const vtfExactPct = agg.yearSeries[planYIdx].vtfPct;
+      const vtfUnfiltPct = unfiltAgg.yearSeries[planYIdx].vtfPct;
+      const vttExactPct = agg.yearSeries[planYIdx].vttPct;
+      const vttUnfiltPct = unfiltAgg.yearSeries[planYIdx].vttPct;
+      const vtfSameYearTrapPct = (agg.yearSeries[planYIdx].plan / agg.yearSeries[planYIdx].actual) * 100;
+
+      const weightedPriceExact = agg.itemSeries[priceItemIdx].weightedPrice;
+      const unfiltWeightedPrice = unfiltAgg.itemSeries[priceItemIdx].revenue / unfiltAgg.itemSeries[priceItemIdx].actual;
+
+      const terrExactPct = (unitTotals[targetUnitIdx].actual / unitTotals[compUnitIdx].actual) * 100;
+      const terrInvertedPct = (unitTotals[compUnitIdx].actual / unitTotals[targetUnitIdx].actual) * 100;
+
+      // Question descriptors pool
+      const qBasis = {
+        key: 'basis',
+        shortTitle: `Bázis viszonyszám (${targetYear} / ${baseYear})`,
+        label: `${targetYear}. évi ${scenario.metricNoun} bázis viszonyszáma, bázis év ${baseYear}.:`,
+        placeholder: 'pl. 122,17',
+        isPct: true,
+        exact: basisExactPct,
+        expected: round2(basisExactPct),
+        alt: null,
+        unfilteredRounded: round2(basisUnfiltPct),
+        traps: [
+          { val: round2(basisExactPct / 100), msg: 'Együtthatós alakot írtál! ZH-n az egynemű viszonyszámokat %-os alakban (*100), a % jel nélkül kell megadni.' },
+          { val: round2(basisExactPct - 100), msg: 'A bázis viszonyszámot kérdezték (pl. 122,17), nem a 100%-tól vett eltérést!' },
+          { val: round2(basisInvertedPct), msg: `Fordítva osztottál! A bázis év (${baseYear}) kerül a nevezőbe.` },
+        ],
+        formulaNote: `${fmtIntHu(agg.yearSeries[targetYIdx].actual)} / ${fmtIntHu(agg.yearSeries[baseYIdx].actual)} × 100`,
+      };
+
+      const qChain = {
+        key: 'chain',
+        shortTitle: `Láncviszonyszám (${chainYear} / ${chainYear - 1})`,
+        label: `${chainYear}. évi ${scenario.metricNoun} láncviszonyszáma:`,
+        placeholder: 'pl. 102,48',
+        isPct: true,
+        exact: chainExactPct,
+        expected: round2(chainExactPct),
+        alt: null,
+        unfilteredRounded: round2(chainUnfiltPct),
+        traps: [
+          { val: round2(chainExactPct / 100), msg: 'Együtthatós alakot írtál! ZH-n a láncviszonyszámot %-os formában (*100), a % jel nélkül kell megadni.' },
+          { val: round2(chainExactPct - 100), msg: 'A láncviszonyszámot kérdezték (pl. 102,48), nem a 100%-tól vett százalékos változást!' },
+          { val: round2(chainInvertedPct), msg: `Fordítva osztottál! Az előző év (${chainYear - 1}) adata kerül a nevezőbe.` },
+        ],
+        formulaNote: `${fmtIntHu(agg.yearSeries[chainYIdx].actual)} / ${fmtIntHu(agg.yearSeries[chainYIdx - 1].actual)} × 100`,
+      };
+
+      const qGeom = {
+        key: 'geom',
+        shortTitle: `Változási ütem éves átlaga (V̄_L)`,
+        label: `Mennyi volt ${scenario.metricNounArticle} ${scenario.metricNoun} változási ütemének éves átlaga?`,
+        placeholder: 'pl. 102,53',
+        isPct: true,
+        exact: geomExactPct,
+        expected: round2(geomExactPct),
+        alt: round2(agg.altGeomMeanPct),
+        unfilteredRounded: round2(geomUnfiltPct),
+        traps: [
+          { val: round2(geomExactPct / 100), msg: 'Együtthatós alakot írtál! Formázd %-ra (szorozd 100-zal), és a % jel nélkül írd be.' },
+          { val: round2(geomExactPct - 100), msg: 'A „változási ütem éves átlaga” a láncviszonyszámok mértani közepe (%-ban, pl. 102,53), nem a 100%-tól vett eltérés!' },
+          { val: round2(Math.abs(geomExactPct - 100)), msg: 'A „változási ütem éves átlaga” a láncviszonyszámok mértani közepe (%-ban, pl. 102,53), nem a növekedési/csökkenési ráta!' },
+          { val: round2(Math.pow(agg.yearSeries[m - 1].actual / agg.yearSeries[0].actual, 1 / m) * 100), msg: `Figyelem: ${m} év között ${m - 1} db láncviszonyszám van, ezért (n−1) = ${m - 1}. gyököt kell vonni, nem ${m}. gyököt!` },
+        ],
+        formulaNote: `(${fmtIntHu(agg.yearSeries[m - 1].actual)} / ${fmtIntHu(agg.yearSeries[0].actual)})^(1/${agg.nIntervals}) × 100`,
+      };
+
+      const qShare = {
+        key: 'share',
+        shortTitle: `Megoszlási viszonyszám (${shareItem.label})`,
+        label: `Milyen arányt képvisel ${shareItem.article} ${shareItem.lower} az összes ${scenario.metricFrom}?`,
+        placeholder: 'pl. 3,45',
+        isPct: true,
+        exact: shareExactPct,
+        expected: round2(shareExactPct),
+        alt: null,
+        unfilteredRounded: round2(shareUnfiltPct),
+        traps: [
+          { val: round2(shareExactPct / 100), msg: 'Együtthatós alakot írtál! A részarányt (megoszlási viszonyszámot) %-ban (*100), a % jel nélkül add meg.' },
+        ],
+        formulaNote: `${fmtIntHu(agg.itemSeries[shareItemIdx].actual)} / ${fmtIntHu(agg.totalActual)} × 100`,
+      };
+
+      const qCoord = {
+        key: 'coord',
+        shortTitle: `Koordinációs (${coordNumItem.label} / ${coordBaseItem.label})`,
+        label: `Számítsa ki ${firstMentioned.article} ${firstMentioned.lower} és ${secondMentioned.lower} koordinációs viszonyszámát. Az összehasonlítás alapja ${coordBaseItem.article} ${coordBaseItem.lower}.`,
+        placeholder: 'pl. 12,84',
+        isPct: true,
+        exact: coordExactPct,
+        expected: round2(coordExactPct),
+        alt: null,
+        unfilteredRounded: round2(coordUnfiltPct),
+        traps: [
+          { val: round2(coordExactPct / 100), msg: 'Együtthatós alakot írtál! A koordinációs viszonyszámot is %-os formában (*100), a % jel nélkül kell megadni.' },
+          { val: round2(coordInvertedPct), msg: `Fordítva osztottál! Az összehasonlítás alapja (${coordBaseItem.lower}) kerül a nevezőbe!` },
+        ],
+        formulaNote: `${fmtIntHu(agg.itemSeries[coordNumIdx].actual)} / ${fmtIntHu(agg.itemSeries[coordBaseIdx].actual)} × 100`,
+      };
+
+      const qVtf = {
+        key: 'vtf',
+        shortTitle: `Tervfeladat V_tf (${planYear})`,
+        label: `Határozza meg a ${planYear}. év tervfeladat viszonyszámát.`,
+        placeholder: 'pl. 103,15',
+        isPct: true,
+        exact: vtfExactPct,
+        expected: round2(vtfExactPct),
+        alt: null,
+        unfilteredRounded: round2(vtfUnfiltPct),
+        traps: [
+          { val: round2(vtfExactPct / 100), msg: 'Együtthatós alakot írtál! A tervfeladat viszonyszámot %-os formában (*100), a % jel nélkül kell megadni.' },
+          { val: round2(vttExactPct), msg: `Ez a tervteljesítési viszonyszám (V_tt)! A tervfeladat viszonyszám: ${planYear}. évi TERV / ${planYear - 1}. évi TÉNY.` },
+          { val: round2(vtfSameYearTrapPct), msg: `A nevezőbe az előző (bázis) év (${planYear - 1}) TÉNY adata kerül, nem a ${planYear}. évi tény!` },
+        ],
+        formulaNote: `${fmtIntHu(agg.yearSeries[planYIdx].plan)} (${planYear} terv) / ${fmtIntHu(agg.yearSeries[planYIdx - 1].actual)} (${planYear - 1} tény) × 100`,
+      };
+
+      const qVtt = {
+        key: 'vtt',
+        shortTitle: `Tervteljesítési V_tt (${planYear})`,
+        label: `Határozza meg a ${planYear}. év tervteljesítési viszonyszámát.`,
+        placeholder: 'pl. 98,42',
+        isPct: true,
+        exact: vttExactPct,
+        expected: round2(vttExactPct),
+        alt: null,
+        unfilteredRounded: round2(vttUnfiltPct),
+        traps: [
+          { val: round2(vttExactPct / 100), msg: 'Együtthatós alakot írtál! A tervteljesítési viszonyszámot %-os formában (*100), a % jel nélkül kell megadni.' },
+          { val: round2(vtfExactPct), msg: `Ez a tervfeladat viszonyszám (V_tf)! A tervteljesítési viszonyszám: ${planYear}. évi TÉNY / ${planYear}. évi TERV.` },
+          { val: round2(vtfSameYearTrapPct), msg: `Fordítva osztottál! Tervteljesítés = ${planYear}. évi TÉNY / ${planYear}. évi TERV.` },
+        ],
+        formulaNote: `${fmtIntHu(agg.yearSeries[planYIdx].actual)} (${planYear} tény) / ${fmtIntHu(agg.yearSeries[planYIdx].plan)} (${planYear} terv) × 100`,
+      };
+
+      const qWeightedPrice = {
+        key: 'wprice',
+        shortTitle: `Súlyozott átlagár (${priceItem.label})`,
+        label: `Mennyi volt ${priceItem.article} ${priceItem.lower} súlyozott átlagára (${scenario.priceUnit}) ${targetUnit.inPhrase}${useSubYears ? ` (${activeYears[0]}–${activeYears[m - 1]})` : ''}?`,
+        placeholder: 'pl. 248,65',
+        isPct: false,
+        exact: weightedPriceExact,
+        expected: round2(weightedPriceExact),
+        alt: null,
+        unfilteredRounded: round2(unfiltWeightedPrice),
+        traps: [
+          { val: round2(priceItemSimpleAvg), msg: '4. előadás buktató: nem egyszerű számtani átlagot kell számolni az árakból, hanem forgalommal súlyozott átlagárat: Σ(Forgalom × Ár) / Σ(Forgalom)!' },
+        ],
+        formulaNote: `${fmtIntHu(agg.itemSeries[priceItemIdx].revenue)} Ft / ${fmtIntHu(agg.itemSeries[priceItemIdx].actual)} ${scenario.volUnit}`,
+      };
+
+      const qTerritorial = {
+        key: 'terr',
+        shortTitle: `Területi viszonyszám (${targetUnit.label} / ${compUnit.label})`,
+        label: `Számítsa ki ${targetUnit.promptPhrase} összes ${scenario.metricPossessive} területi összehasonlító viszonyszámát, ha a viszonyítás alapja ${compUnit.promptPhrase}!`,
+        placeholder: 'pl. 84,12',
+        isPct: true,
+        exact: terrExactPct,
+        expected: round2(terrExactPct),
+        alt: null,
+        unfilteredRounded: null,
+        traps: [
+          { val: round2(terrExactPct / 100), msg: 'Együtthatós alakot írtál! A területi összehasonlító viszonyszámot %-os formában (*100), a % jel nélkül kell megadni.' },
+          { val: round2(terrInvertedPct), msg: `Fordítva osztottál! A bázisterület (${compUnit.label}) összege kerül a nevezőbe.` },
+        ],
+        formulaNote: `${fmtIntHu(unitTotals[targetUnitIdx].actual)} / ${fmtIntHu(unitTotals[compUnitIdx].actual)} × 100`,
+      };
+
+      let questions = [];
+      if (config.questionMode === 'zh5') {
+        // Authentic 5-question Moodle ZH layout (matches uploaded screenshot + Q138/Q144/Q154)
+        const q1Pick = Math.random() < 0.68 ? qBasis : qChain;
+        const q5Pick = Math.random() < 0.75 ? qVtf : qVtt;
+        questions = [q1Pick, qGeom, qShare, qCoord, q5Pick];
+      } else if (config.questionMode === 'master9') {
+        questions = [qBasis, qChain, qGeom, qShare, qCoord, qVtf, qVtt, qWeightedPrice, qTerritorial];
+      } else {
+        // full7: Complete Lánc - Bázis - Terv workout
+        questions = [qBasis, qChain, qGeom, qShare, qCoord, qVtf, qVtt];
+      }
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateSlug = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
+      return {
+        createdAt: now,
+        dateSlug,
+        scenario,
+        allYears,
+        activeYears,
+        useSubYears,
+        targetUnitIdx,
+        targetUnit,
+        compUnitIdx,
+        compUnit,
+        baseYIdx,
+        baseYear,
+        targetYIdx,
+        targetYear,
+        chainYIdx,
+        chainYear,
+        planYIdx,
+        planYear,
+        shareItemIdx,
+        shareItem,
+        coordNumIdx,
+        coordBaseIdx,
+        coordNumItem,
+        coordBaseItem,
+        priceItemIdx,
+        priceItem,
+        agg,
+        unfiltAgg,
+        unitTotals,
+        questions,
+        csvHeaders: scenario.headers,
+        csvRows,
+      };
+    }
+
+    // =========================================================================
+    // 5. CSV SERIALIZER
+    // =========================================================================
+
+    function formatCsvLines(exam, delim, maxPreviewRows = null) {
+      const headers = exam.csvHeaders;
+      const rows = maxPreviewRows ? exam.csvRows.slice(0, maxPreviewRows) : exam.csvRows;
+
+      const escapeCell = val => {
+        const s = String(val);
+        if (s.includes(delim) || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      return [
+        headers.map(escapeCell).join(delim),
+        ...rows.map(r => r.map(escapeCell).join(delim)),
+      ];
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING, GRADING & SOLUTION TABLES
+    // =========================================================================
+
+    let currentExam = null;
+    let examCounter = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let lastGradeReport = null;
+
+    function startOrResetTimer() {
+      timerSeconds = 0;
+      updateTimerDisplay();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('timerDisplay');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    function renderKaTeXIn(el) {
+      if (window.renderMathInElement && el) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function readConfigFromUI() {
+      return {
+        scenarioId: customDropdownRegistry.get('scenarioDropdown').getValue(),
+        questionMode: customDropdownRegistry.get('questionModeDropdown').getValue(),
+        filterMode: customDropdownRegistry.get('filterModeDropdown').getValue(),
+        yearSpan: customDropdownRegistry.get('yearSpanDropdown').getValue(),
+        delimiter: customDropdownRegistry.get('delimiterDropdown').getValue(),
+      };
+    }
+
+    function updateCsvPreviewUI() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const previewLines = formatCsvLines(currentExam, delim, 16);
+      const totalDataRows = currentExam.csvRows.length;
+      const moreCount = totalDataRows - 16;
+
+      document.getElementById('csvPreviewMeta').textContent =
+        `${currentExam.csvHeaders.join(delim)} • ${totalDataRows.toLocaleString('hu-HU')} adatsor (${currentExam.scenario.units.length} ${currentExam.scenario.unitCol.toLowerCase()} × ${currentExam.allYears.length} év × ${currentExam.scenario.items.length} tétel)`;
+      document.getElementById('csvPreviewPre').textContent =
+        previewLines.join('\n') + (moreCount > 0 ? `\n... (+ további ${moreCount.toLocaleString('hu-HU')} sor a letölthető CSV-ben)` : '');
+    }
+
+    function renderExamToUI(exam) {
+      examCounter++;
+      lastGradeReport = null;
+
+      document.getElementById('examBadge').textContent = `Vizsgafeladat #${examCounter}`;
+
+      const filterBadgeText = exam.useSubYears
+        ? `Szűrés: ${exam.scenario.unitCol} = ${exam.targetUnit.label} • Év: ${exam.activeYears[0]}–${exam.activeYears[exam.activeYears.length - 1]}`
+        : `Szűrés: ${exam.scenario.unitCol} = ${exam.targetUnit.label}`;
+      document.getElementById('filterHighlightBadge').textContent = filterBadgeText;
+
+      document.getElementById('datasetMetaBadge').textContent =
+        `${exam.csvRows.length.toLocaleString('hu-HU')} soros CSV (${exam.allYears[0]}–${exam.allYears[exam.allYears.length - 1]}) • ${exam.questions.length} kérdés`;
+
+      const yearClause = exam.useSubYears
+        ? ` a <strong>${exam.activeYears[0]} és ${exam.activeYears[exam.activeYears.length - 1]} közötti</strong> időszakban`
+        : '';
+
+      document.getElementById('examPromptText').innerHTML =
+        `Számítsa ki <strong>${exam.targetUnit.promptPhrase}</strong> alábbi mutatószámait${yearClause}. ` +
+        `Az eredményeket két tizedes pontossággal a kerekítési szabályok szerint adja meg. ` +
+        `A számok után mértékegységet NE írjon.`;
+
+      document.getElementById('csvFilenameHint').textContent = `adatbazis-${exam.dateSlug}.csv`;
+      document.getElementById('exportDateSlug').textContent = exam.dateSlug;
+
+      updateCsvPreviewUI();
+
+      // Render dynamic questions list
+      const qContainer = document.getElementById('questionsContainer');
+      qContainer.innerHTML = exam.questions.map((q, idx) => `
+        <div class="space-y-2.5" data-qblock="${q.key}">
+          <label for="qInput_${idx}" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed">
+            ${exam.questions.length > 5 ? `<span class="font-mono text-zinc-400 dark:text-zinc-500 mr-1">${idx + 1}.</span>` : ''}${q.label}
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <input id="qInput_${idx}" type="text" inputmode="decimal" autocomplete="off" placeholder="${q.placeholder}"
+              class="w-40 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="qFeedback_${idx}" class="text-xs font-medium hidden"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const banner = document.getElementById('scoreBanner');
+      banner.className = 'hidden rounded-2xl p-6 border';
+      banner.innerHTML = '';
+
+      document.getElementById('solutionSection').classList.add('hidden');
+      document.getElementById('toggleSolutionBtn').textContent = 'Megoldókulcs mutatása';
+
+      renderSolutionSection(exam);
+      startOrResetTimer();
+    }
+
+    function buildTimeSeriesTableHTML(exam) {
+      const { agg, baseYear, targetYear, chainYear, planYear, questions } = exam;
+      const askedKeys = new Set(questions.map(q => q.key));
+
+      const highlightYears = new Set();
+      if (askedKeys.has('basis')) {
+        highlightYears.add(baseYear);
+        highlightYears.add(targetYear);
+      }
+      if (askedKeys.has('chain')) highlightYears.add(chainYear);
+      if (askedKeys.has('vtf') || askedKeys.has('vtt')) highlightYears.add(planYear);
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">Év</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Tény (${exam.scenario.volUnit})</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Terv (${exam.scenario.volUnit})</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Bázis V_B (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">bázis: ${baseYear}</span></th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Lánc V_L (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">akt / előző</span></th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Tervfeladat V_tf (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">terv / előző tény</span></th>`);
+      parts.push(`<th class="py-3 pl-2.5 text-right whitespace-nowrap">Tervtelj. V_tt (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">tény / terv</span></th>`);
+      parts.push(`</tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (const ys of agg.yearSeries) {
+        const hlRow = highlightYears.has(ys.year);
+        const hlBasis = askedKeys.has('basis') && ys.year === targetYear;
+        const hlChain = askedKeys.has('chain') && ys.year === chainYear;
+        const hlVtf = askedKeys.has('vtf') && ys.year === planYear;
+        const hlVtt = askedKeys.has('vtt') && ys.year === planYear;
+
+        parts.push(`<tr class="${hlRow ? 'bg-amber-50/50 dark:bg-amber-950/30' : ''}">`);
+        parts.push(`<td class="py-2.5 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">${ys.year}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-800 dark:text-zinc-200">${fmtIntHu(ys.actual)}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtIntHu(ys.plan)}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right ${hlBasis ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${fmtHu(ys.basisPct, 2)}%</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right ${hlChain ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${ys.chainPct === null ? '—' : fmtHu(ys.chainPct, 2) + '%'}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right ${hlVtf ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${ys.vtfPct === null ? '—' : fmtHu(ys.vtfPct, 2) + '%'}</td>`);
+        parts.push(`<td class="py-2.5 pl-2.5 text-right ${hlVtt ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${fmtHu(ys.vttPct, 2)}%</td>`);
+        parts.push(`</tr>`);
+      }
+
+      parts.push(`</tbody><tfoot class="border-t-2 border-zinc-200 dark:border-zinc-700 font-mono text-xs">`);
+      parts.push(`<tr class="font-semibold text-zinc-900 dark:text-zinc-100">`);
+      parts.push(`<td class="pt-3 pb-1.5 pr-4 font-sans">Végösszeg</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">${fmtIntHu(agg.totalActual)}</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtIntHu(agg.totalPlan)}</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right text-zinc-400 dark:text-zinc-500">—</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 rounded" title="Láncviszonyszámok mértani közepe">V̄_L = ${fmtHu(agg.geomMeanPct, 2)}%</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right text-zinc-400 dark:text-zinc-500">—</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 pl-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtHu((agg.totalActual / agg.totalPlan) * 100, 2)}%</td>`);
+      parts.push(`</tr></tfoot></table>`);
+
+      return parts.join('');
+    }
+
+    function buildItemBreakdownTableHTML(exam) {
+      const { agg, shareItemIdx, coordNumIdx, coordBaseIdx, coordBaseItem, priceItemIdx, questions } = exam;
+      const askedKeys = new Set(questions.map(q => q.key));
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">${exam.scenario.itemCol}</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Összes (${exam.scenario.volUnit})</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Megoszlási V_m (%)</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Koordinációs V_k (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">alap: ${coordBaseItem.lower}</span></th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Árbevétel (Ft)</th>`);
+      parts.push(`<th class="py-3 pl-2.5 text-right whitespace-nowrap">Súlyozott átlagár<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">${exam.scenario.priceUnit}</span></th>`);
+      parts.push(`</tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (const is of agg.itemSeries) {
+        const isShareRow = is.idx === shareItemIdx;
+        const isCoordNum = is.idx === coordNumIdx;
+        const isCoordBase = is.idx === coordBaseIdx;
+        const isPriceRow = askedKeys.has('wprice') && is.idx === priceItemIdx;
+        const hlRow = isShareRow || isCoordNum || isCoordBase || isPriceRow;
+
+        parts.push(`<tr class="${hlRow ? 'bg-amber-50/50 dark:bg-amber-950/30' : ''}">`);
+        parts.push(`<td class="py-2.5 pr-4 font-sans font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">${is.item.label}${isCoordBase ? ' <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">(alap)</span>' : ''}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-800 dark:text-zinc-200">${fmtIntHu(is.actual)}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right ${isShareRow ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${fmtHu(is.sharePct, 2)}%</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right ${isCoordNum ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${fmtHu(is.coordPct, 2)}%</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtIntHu(is.revenue)}</td>`);
+        parts.push(`<td class="py-2.5 pl-2.5 text-right ${isPriceRow ? 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 font-semibold rounded' : 'text-zinc-700 dark:text-zinc-300'}">${fmtHu(is.weightedPrice, 2)}</td>`);
+        parts.push(`</tr>`);
+      }
+
+      parts.push(`</tbody><tfoot class="border-t-2 border-zinc-200 dark:border-zinc-700 font-mono text-xs"><tr class="font-semibold text-zinc-900 dark:text-zinc-100">`);
+      parts.push(`<td class="pt-3 pb-1.5 pr-4 font-sans">Végösszeg</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">${fmtIntHu(agg.totalActual)}</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">100,00%</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right text-zinc-400 dark:text-zinc-500">—</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">${fmtIntHu(agg.totalRevenue)}</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 pl-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtHu(agg.totalRevenue / agg.totalActual, 2)}</td>`);
+      parts.push(`</tr></tfoot></table>`);
+
+      return parts.join('');
+    }
+
+    function buildUnitControlTableHTML(exam) {
+      const { unitTotals, targetUnitIdx, compUnitIdx, unfiltAgg } = exam;
+      const baseTerrVal = unitTotals[compUnitIdx].actual;
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">${exam.scenario.unitCol}</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Összes tény (${exam.scenario.volUnit})</th>`);
+      parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">Országos részarány (%)</th>`);
+      parts.push(`<th class="py-3 pl-2.5 text-right whitespace-nowrap">Területi viszonyszám (%)<br><span class="text-[10px] font-mono normal-case text-zinc-400 dark:text-zinc-500">bázis: ${exam.compUnit.label}</span></th>`);
+      parts.push(`</tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (const ut of unitTotals) {
+        const isActive = ut.idx === targetUnitIdx;
+        const share = (ut.actual / unfiltAgg.totalActual) * 100;
+        const terr = (ut.actual / baseTerrVal) * 100;
+        parts.push(`<tr class="${isActive ? 'bg-emerald-50/80 dark:bg-emerald-950/40 font-semibold' : ''}">`);
+        parts.push(`<td class="py-2.5 pr-4 font-sans ${isActive ? 'font-semibold text-emerald-950 dark:text-emerald-200' : 'text-zinc-800 dark:text-zinc-200'} whitespace-nowrap">${ut.unit.label}${isActive ? ' ← Aktív szűrés' : ''}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-800 dark:text-zinc-200">${fmtIntHu(ut.actual)}</td>`);
+        parts.push(`<td class="py-2.5 px-2.5 text-right text-zinc-600 dark:text-zinc-400">${fmtHu(share, 2)}%</td>`);
+        parts.push(`<td class="py-2.5 pl-2.5 text-right text-zinc-700 dark:text-zinc-300">${fmtHu(terr, 2)}%</td>`);
+        parts.push(`</tr>`);
+      }
+
+      parts.push(`</tbody><tfoot class="border-t-2 border-zinc-200 dark:border-zinc-700 font-mono text-xs"><tr class="font-semibold text-zinc-900 dark:text-zinc-100">`);
+      parts.push(`<td class="pt-3 pb-1.5 pr-4 font-sans">Végösszeg (szűretlen CSV)</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">${fmtIntHu(unfiltAgg.totalActual)}</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right">100,00%</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 pl-2.5 text-right text-zinc-400 dark:text-zinc-500">—</td>`);
+      parts.push(`</tr></tfoot></table>`);
+
+      return parts.join('');
+    }
+
+    function renderSolutionSection(exam) {
+      const filterDesc = exam.useSubYears
+        ? `${exam.scenario.unitCol} = ${exam.targetUnit.label}, Év = ${exam.activeYears[0]}–${exam.activeYears[exam.activeYears.length - 1]}`
+        : `${exam.scenario.unitCol} = ${exam.targetUnit.label} (${exam.activeYears[0]}–${exam.activeYears[exam.activeYears.length - 1]})`;
+
+      document.getElementById('solutionSubtitle').textContent =
+        `Aktív szűrés: ${filterDesc} • Minden válasz 2 tizedesjegyre kerekítve.`;
+
+      document.getElementById('metricsSummaryGrid').innerHTML = exam.questions.map((q, idx) => `
+        <div class="p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/40 space-y-1">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-display">${idx + 1}. ${q.shortTitle}</div>
+          <div class="text-xl font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">${fmtHu(q.expected)}</div>
+          <div class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 tabular-nums leading-snug">${q.formulaNote} = ${fmtHu(q.exact, 4)}${q.isPct ? '%' : ''}</div>
+        </div>
+      `).join('');
+
+      const planVd = exam.agg.yearSeries[exam.planYIdx].chainPct;
+      const planVtf = exam.agg.yearSeries[exam.planYIdx].vtfPct;
+      const planVtt = exam.agg.yearSeries[exam.planYIdx].vttPct;
+
+      document.getElementById('formulasBlock').innerHTML = `
+        <div>$$V_{B,t} = \\frac{X_t}{X_0} \\cdot 100, \\qquad V_{L,t} = \\frac{X_t}{X_{t-1}} \\cdot 100$$</div>
+        <div>$$\\bar{V}_L = \\sqrt[n-1]{\\prod_{i=2}^{n} V_{L,i}} = \\sqrt[n-1]{\\frac{X_n}{X_1}} \\cdot 100$$</div>
+        <div>$$V_m = \\frac{X_i}{\\sum X_i} \\cdot 100, \\qquad V_k = \\frac{X_{\\text{viszonyított}}}{X_{\\text{alap}}} \\cdot 100$$</div>
+        <div>$$V_{tf} = \\frac{\\text{Terv}_t}{\\text{Tény}_{t-1}} \\cdot 100, \\quad V_{tt} = \\frac{\\text{Tény}_t}{\\text{Terv}_t} \\cdot 100, \\quad V_d = V_{tf} \\cdot V_{tt}$$</div>
+        <div class="md:col-span-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-200/70 dark:border-zinc-700/70">
+          Ellenőrzés (${exam.planYear}): V_tf × V_tt = ${fmtHu(planVtf / 100, 4)} × ${fmtHu(planVtt / 100, 4)} = ${fmtHu(planVd / 100, 4)} → ${fmtHu(planVd, 2)}% (${exam.planYear}. évi dinamikus/lánc viszonyszám).
+        </div>
+      `;
+
+      document.getElementById('timeTableTitle').textContent =
+        `1. Éves idősor Kimutatás (${exam.targetUnit.label}) – Bázis, Lánc és Terv viszonyszámok`;
+      document.getElementById('itemTableTitle').textContent =
+        `2. ${exam.scenario.itemCol} szerinti Kimutatás (${exam.targetUnit.label}) – Megoszlási és Koordinációs viszonyszámok`;
+
+      document.getElementById('timeSeriesTableContainer').innerHTML = buildTimeSeriesTableHTML(exam);
+      document.getElementById('itemBreakdownTableContainer').innerHTML = buildItemBreakdownTableHTML(exam);
+      document.getElementById('unitControlTableContainer').innerHTML = buildUnitControlTableHTML(exam);
+
+      const firstY = exam.activeYears[0];
+      const lastY = exam.activeYears[exam.activeYears.length - 1];
+
+      document.getElementById('excelGuideList').innerHTML = `
+        <li>Nyisd meg a letöltött CSV-t Excelben, jelöld ki az adattáblát, majd: <strong>Beszúrás → Kimutatás (PivotTable)</strong>.</li>
+        <li><strong>1. Kimutatás (Éves idősor + Terv):</strong> Húzd a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.unitCol}</code> mezőt a <strong>Szűrők</strong> közé és állítsd <strong>${exam.targetUnit.label}</strong> értékre${exam.useSubYears ? ` (és az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code> szűrőben csak <strong>${firstY}–${lastY}</strong> legyen bepipálva)` : ''}! A <strong>Sorokhoz</strong> kerüljön az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code>, az <strong>Értékekhez (Összeg)</strong> pedig a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> és a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.planCol}</code>.</li>
+        <li><strong>Bázis és Láncviszonyszám (%):</strong> Bázis (${exam.targetYear}/${exam.baseYear}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.targetYear} / $Tény_${exam.baseYear}) * 100</code> → <strong>${fmtHu(round2((exam.agg.yearSeries[exam.targetYIdx].actual / exam.agg.yearSeries[exam.baseYIdx].actual) * 100))}</strong>. Lánc (${exam.chainYear}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.chainYear} / Tény_${exam.chainYear - 1}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.chainYIdx].chainPct))}</strong>.</li>
+        <li><strong>Forgalom változási ütemének éves átlaga (<span class="font-mono">V̄_L</span>):</strong> Számold ki minden évre (az első év kivételével, összesen ${exam.agg.nIntervals} db) az együtthatós láncviszonyszámot (<code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= Aktuális / Előző</code>), majd: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= MÉRTANI.KÖZÉP(Lánc_tartomány) * 100</code>, VAGY közvetlenül az első és utolsó évből: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= HATVÁNY(Tény_${lastY} / Tény_${firstY}; 1/${exam.agg.nIntervals}) * 100</code> → <strong>${fmtHu(round2(exam.agg.geomMeanPct))}</strong>.</li>
+        <li><strong>Tervfeladat (<span class="font-mono">V_tf</span>) és Tervteljesítési (<span class="font-mono">V_tt</span>) viszonyszám (${exam.planYear}):</strong> Tervfeladat: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Terv_${exam.planYear} / Tény_${exam.planYear - 1}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.planYIdx].vtfPct))}</strong>. Tervteljesítés: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.planYear} / Terv_${exam.planYear}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.planYIdx].vttPct))}</strong>.</li>
+        <li><strong>2. Kimutatás (Megoszlási &amp; Koordinációs):</strong> Készíts második Kimutatást ugyanazzal a <strong>${exam.targetUnit.label}</strong> szűréssel, ahol a <strong>Sorokhoz</strong> a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.itemCol}</code>, az <strong>Értékekhez</strong> a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> kerül. Megoszlási (${exam.shareItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tétel / $Végösszeg) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.shareItemIdx].sharePct))}</strong>. Koordinációs (${exam.coordNumItem.lower} / ${exam.coordBaseItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (${exam.coordNumItem.label} / ${exam.coordBaseItem.label}) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.coordNumIdx].coordPct))}</strong>.</li>
+      `;
+
+      renderKaTeXIn(document.getElementById('formulasBlock'));
+    }
+
+    function gradeExam() {
+      if (!currentExam) return;
+      const qs = currentExam.questions;
+
+      let correctCount = 0;
+      const details = [];
+
+      qs.forEach((q, idx) => {
+        const inp = document.getElementById(`qInput_${idx}`);
+        const fb = document.getElementById(`qFeedback_${idx}`);
+        const val = parseHuFloat(inp.value);
+        const userRounded = Number.isFinite(val) ? round2(val) : NaN;
+
+        inp.classList.remove(
+          'border-zinc-300', 'dark:border-zinc-700', 'bg-white', 'dark:bg-zinc-950',
+          'border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/30',
+          'border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/30'
+        );
+        fb.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400', 'text-rose-700', 'dark:text-rose-400');
+
+        const exactMatch = Number.isFinite(userRounded) && Math.abs(userRounded - q.expected) < 1e-9;
+        const altMatch = !exactMatch && q.alt !== null && Number.isFinite(userRounded) && Math.abs(userRounded - q.alt) < 1e-9;
+
+        if (exactMatch || altMatch) {
+          correctCount++;
+          inp.classList.add('border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/30');
+          fb.classList.add('text-emerald-700', 'dark:text-emerald-400');
+          fb.textContent = exactMatch
+            ? `✓ Helyes (${fmtHu(q.expected)})`
+            : `✓ Elfogadva (${fmtHu(userRounded)} – kerekítetlen cellákkal: ${fmtHu(q.expected)})`;
+          details.push({ ok: true, user: inp.value.trim() || '—', expected: fmtHu(q.expected), q });
+        } else {
+          inp.classList.add('border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/30');
+          fb.classList.add('text-rose-700', 'dark:text-rose-400');
+
+          let hint = '';
+          if (Number.isFinite(userRounded)) {
+            if (q.unfilteredRounded !== null && Math.abs(userRounded - q.unfilteredRounded) < 1e-9 && Math.abs(q.unfilteredRounded - q.expected) > 1e-9) {
+              hint = ` — Elfelejtettél szűrni a(z) „${currentExam.targetUnit.label}” értékre!`;
+            } else if (q.traps) {
+              const hitTrap = q.traps.find(t => Math.abs(userRounded - t.val) < 0.015);
+              if (hitTrap) hint = ` — ${hitTrap.msg}`;
+            }
+          }
+
+          fb.textContent = `✗ Helyes érték: ${fmtHu(q.expected)}${hint}`;
+          details.push({ ok: false, user: inp.value.trim() || '—', expected: fmtHu(q.expected), q });
+        }
+      });
+
+      const totalQ = qs.length;
+      const pct = Math.round((correctCount / totalQ) * 100);
+      const banner = document.getElementById('scoreBanner');
+      banner.classList.remove(
+        'hidden',
+        'bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-200',
+        'bg-amber-50/70', 'dark:bg-amber-950/40', 'border-amber-200', 'dark:border-amber-800/70', 'text-amber-900', 'dark:text-amber-200'
+      );
+      banner.classList.add(...(correctCount >= totalQ - 1
+        ? ['bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-200']
+        : ['bg-amber-50/70', 'dark:bg-amber-950/40', 'border-amber-200', 'dark:border-amber-800/70', 'text-amber-900', 'dark:text-amber-200']));
+
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="font-display font-semibold text-base">Eredmény: ${correctCount} / ${totalQ} pont (${pct}%)</p>
+            <p class="text-xs opacity-80 mt-0.5">Alább megnyílt a szűrt éves idősor Kimutatás, a kategóriák szerinti megoszlási/koordinációs tábla és a levezetés.</p>
+          </div>
+          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-current/15">
+            Idő: ${document.getElementById('timerDisplay').textContent}
+          </span>
+        </div>
+      `;
+
+      lastGradeReport = { correctCount, totalQ, pct, details };
+
+      const sol = document.getElementById('solutionSection');
+      sol.classList.remove('hidden');
+      renderKaTeXIn(document.getElementById('formulasBlock'));
+      document.getElementById('toggleSolutionBtn').textContent = 'Megoldókulcs elrejtése';
+    }
+
+    function downloadCSV() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const lines = formatCsvLines(currentExam, delim, null);
+      const csvContent = '\uFEFF' + lines.join('\r\n') + '\r\n';
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `adatbazis-${currentExam.dateSlug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyCSVToClipboard() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const text = formatCsvLines(currentExam, delim, null).join('\n');
+      const btn = document.getElementById('copyCsvBtn');
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Vágólapra másolva';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      } catch (_) {
+        btn.textContent = 'Másolás nem sikerült';
+      }
+    }
+
+    function downloadAnswerHTML() {
+      if (!currentExam) return;
+      const filterDesc = currentExam.useSubYears
+        ? `${currentExam.scenario.unitCol} = ${currentExam.targetUnit.label} (${currentExam.activeYears[0]}–${currentExam.activeYears[currentExam.activeYears.length - 1]})`
+        : `${currentExam.scenario.unitCol} = ${currentExam.targetUnit.label}`;
+
+      const reportHTML = `<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megoldókulcs – answer-${currentExam.dateSlug}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  <\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"><\/script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\\\(', right: '\\\\)', display: false }],
+          throwOnError: false
+        });
+      }
+    });
+  <\/script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 font-sans py-12 px-6">
+  <main class="max-w-4xl mx-auto space-y-10">
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html</span>
+        <span>Szűrés: ${filterDesc}</span>
+      </div>
+      <h1 class="font-display font-semibold text-2xl text-zinc-900">${currentExam.scenario.title}</h1>
+      <p class="text-sm text-zinc-700 leading-relaxed">
+        Számítsa ki <strong>${currentExam.targetUnit.promptPhrase}</strong> mutatószámait. Minden eredmény két tizedesjegyre kerekítve szerepel.
+      </p>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-5">
+      <h2 class="font-display font-semibold text-lg">Vizsgakérdések és hivatalos válaszok</h2>
+      <div class="divide-y divide-zinc-100">
+        ${currentExam.questions.map((q, idx) => {
+          const u = lastGradeReport && lastGradeReport.details[idx];
+          const userCol = u
+            ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700' : 'text-rose-700'}">Saját válasz: ${u.user} ${u.ok ? '✓' : '✗'}</div>`
+            : '';
+          return `
+            <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <div class="text-sm text-zinc-700 pr-4">${idx + 1}. ${q.label} <div class="text-xs font-mono text-zinc-400 mt-0.5">${q.formulaNote}</div>${userCol}</div>
+              <div class="font-mono font-semibold text-sm text-zinc-900 shrink-0">${fmtHu(q.expected)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">1. Éves idősor Kimutatás (${currentExam.targetUnit.label})</h2>
+      ${buildTimeSeriesTableHTML(currentExam)}
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">2. ${currentExam.scenario.itemCol} szerinti Kimutatás (${currentExam.targetUnit.label})</h2>
+      ${buildItemBreakdownTableHTML(currentExam)}
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">3. Területi / Egység kontrolltábla</h2>
+      ${buildUnitControlTableHTML(currentExam)}
+    </div>
+  </main>
+</body>
+</html>`;
+
+      const blob = new Blob([reportHTML], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `answer-${currentExam.dateSlug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION & EVENT WIRING
+    // =========================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      new CustomDropdown(
+        'scenarioDropdown',
+        [
+          { value: 'random', label: 'Véletlenszerű téma (Vizsgamód)' },
+          ...SCENARIOS.map(s => ({ value: s.id, label: s.title })),
+        ],
+        'food_retail'
+      );
+
+      new CustomDropdown(
+        'questionModeDropdown',
+        [
+          { value: 'zh5', label: 'Éles Moodle ZH minta (5 kérdés – pontosan mint a ZH-n)' },
+          { value: 'full7', label: 'Teljes Lánc–Bázis–Terv gyakorló (7 kérdés – összes viszonyszám)' },
+          { value: 'master9', label: 'Bővített mód (+ Súlyozott átlagár és Területi viszonyszám – 9 kérdés)' },
+        ],
+        'zh5'
+      );
+
+      new CustomDropdown(
+        'filterModeDropdown',
+        [
+          { value: 'unit', label: 'Területi / egység szűrés (ZH alapértelmezés – pl. csak Dél-Dunántúl)' },
+          { value: 'unit_years', label: 'Kombinált szűrés (1 régió + szűkített év-intervallum, pl. 2002–2009)' },
+          { value: 'random', label: 'Véletlen szűrési mód (egyszer régió, egyszer régió + év-intervallum)' },
+        ],
+        'unit'
+      );
+
+      new CustomDropdown(
+        'yearSpanDropdown',
+        [
+          { value: 'classic_2000_2010', label: 'Klasszikus 11 év (2000–2010)' },
+          { value: 'modern_2015_2025', label: 'Modern 11 év (2015–2025)' },
+          { value: 'compact_8', label: 'Kompakt 8 év (2016–2023)' },
+          { value: 'random', label: 'Véletlen időtáv (8–12 év)' },
+        ],
+        'classic_2000_2010'
+      );
+
+      new CustomDropdown(
+        'delimiterDropdown',
+        [
+          { value: ';', label: 'Pontosvessző ( ; ) – Magyar Excelhez' },
+          { value: ',', label: 'Vessző ( , ) – Nemzetközi CSV' },
+          { value: '\t', label: 'Tabulátor ( TSV )' },
+        ],
+        ';',
+        () => updateCsvPreviewUI()
+      );
+
+      const triggerGenerate = () => {
+        currentExam = generateExamInstance(readConfigFromUI());
+        renderExamToUI(currentExam);
+      };
+
+      document.getElementById('quickGenerateBtn').addEventListener('click', triggerGenerate);
+      document.getElementById('applyGenerateBtn').addEventListener('click', () => {
+        triggerGenerate();
+        document.getElementById('examSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetTimerBtn').addEventListener('click', startOrResetTimer);
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('stat_zh_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+      window.addEventListener('storage', e => {
+        if (e.key === 'stat_zh_theme') {
+          document.documentElement.classList.toggle('dark', e.newValue === 'dark');
+        }
+      });
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
+      document.getElementById('copyCsvBtn').addEventListener('click', copyCSVToClipboard);
+
+      document.getElementById('toggleCsvPreviewBtn').addEventListener('click', () => {
+        const box = document.getElementById('csvPreviewBox');
+        box.classList.toggle('hidden');
+      });
+
+      document.getElementById('checkAnswersBtn').addEventListener('click', gradeExam);
+
+      document.getElementById('toggleSolutionBtn').addEventListener('click', () => {
+        const sol = document.getElementById('solutionSection');
+        const hidden = sol.classList.toggle('hidden');
+        document.getElementById('toggleSolutionBtn').textContent = hidden
+          ? 'Megoldókulcs mutatása'
+          : 'Megoldókulcs elrejtése';
+        if (!hidden) {
+          renderKaTeXIn(document.getElementById('formulasBlock'));
+          sol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      window.addEventListener('load', () => {
+        renderKaTeXIn(document.getElementById('formulasBlock'));
+      });
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', downloadAnswerHTML);
+      document.getElementById('exportHtmlBtn2').addEventListener('click', downloadAnswerHTML);
+
+      // Generate initial dataset immediately
+      triggerGenerate();
+    });
+  </script>
+</body>
+</html>

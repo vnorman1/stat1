@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor</title>
+  <meta name="description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor: khi-négyzet próba, kereszttábla, szórás és korreláció lépésről lépésre javítókulccsal." />
+  <link rel="canonical" href="https://vnorman1.github.io/stat1/" />
+  <link rel="icon" type="image/png" href="./favicon-chi2.png" />
+  <link rel="apple-touch-icon" href="./favicon-chi2.png" />
+
+  <!-- OpenGraph / Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="hu_HU" />
+  <meta property="og:site_name" content="Statisztika I. — ZH Vizsgaszimulátor" />
+  <meta property="og:title" content="Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor" />
+  <meta property="og:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
+  <meta property="og:url" content="https://vnorman1.github.io/stat1/" />
+  <meta property="og:image" content="https://vnorman1.github.io/stat1/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor" />
+  <meta name="twitter:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
+  <meta name="twitter:image" content="https://vnorman1.github.io/stat1/og-image.png" />
+
+  <!-- Grotesk & Monospace Fonts (full Hungarian latin-ext support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Early Dark Mode Init (prevents flash across page navigation) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('stat_zh_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX CDN for crisp LaTeX formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      background-color: #fafafa;
+      color: #18181b;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.dark body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #18181b;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+    html.dark input[type="text"]:focus,
+    html.dark input[type="number"]:focus {
+      border-color: #e4e4e7;
+      box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.12);
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    /* Custom scrollbar for custom select menus and large matrix previews */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
+    html.dark .thin-scroll::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+    }
+    html.dark .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
+
+  <!-- Minimalist Top Header -->
+  <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight">
+          χ²
+        </span>
+        <div>
+          <h1 class="font-display font-semibold text-lg tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
+            Khi-négyzet Vizsgaszimulátor
+          </h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Gyakorisági CSV-generátor • Akár 256×256-os extrém kereszttáblák • Megoldókulcs
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="timerBox" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="timerDisplay">00:00</span>
+          <button id="resetTimerBtn" type="button" title="Óra nullázása" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
+        </div>
+
+        <button id="themeToggleBtn" type="button" title="Téma váltása (világos / sötét)" aria-label="Sötét mód váltása"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <button id="quickGenerateBtn" type="button" class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+          Új feladat generálása
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-6 py-12 space-y-12">
+
+    <!-- Generator Configuration Panel (with Custom Dropdowns & Extreme r x c Controls) -->
+    <section class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl">
+      <details id="configDetails" open>
+        <summary class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
+          <div>
+            <h2 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Adatbázis és táblaméret beállítása
+            </h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Válassz dummy témát, egyedi sor × oszlop szélességet (2×2-től 256×256-ig) és gyakoriság-alapú CSV felépítést.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
+            Beállítások ▾
+          </span>
+        </summary>
+
+        <div class="px-8 pb-8 pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-7">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+
+            <!-- Custom Dropdown: Scenario -->
+            <div class="md:col-span-2">
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Dummy adatsor témája
+              </label>
+              <div id="scenarioDropdown" data-value="income_saving"></div>
+            </div>
+
+            <!-- Custom Table Dimensions: Sorok (r) × Oszlopok (c) up to 256×256+ -->
+            <div class="md:col-span-2 bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="block text-xs font-display uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                  Egyedi táblaméret: Sorok (r) × Oszlopok szélessége (c)
+                </label>
+                <label class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
+                  <input id="randomDimCheckbox" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
+                  Véletlen vizsgaméret (3–5)
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Sorkategóriák száma (r: 2 – 512)</span>
+                  <input id="rowsInput" type="number" min="2" max="512" step="1" value="4"
+                    class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
+                </div>
+                <div>
+                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Oszlopkategóriák / szélesség (c: 2 – 512)</span>
+                  <input id="colsInput" type="number" min="2" max="512" step="1" value="4"
+                    class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
+                </div>
+              </div>
+
+              <!-- Preset Dimension Chips -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">Gyorsméretek:</span>
+                <button type="button" data-dim="2x2" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">2×2</button>
+                <button type="button" data-dim="3x4" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">3×4</button>
+                <button type="button" data-dim="4x4" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 transition">4×4</button>
+                <button type="button" data-dim="6x10" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">6×10</button>
+                <button type="button" data-dim="16x16" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">16×16</button>
+                <button type="button" data-dim="64x64" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">64×64</button>
+                <button type="button" data-dim="128x128" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">128×128</button>
+                <button type="button" data-dim="256x256" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 hover:border-amber-600 text-amber-900 dark:text-amber-200 font-medium transition">256×256 Extrém</button>
+              </div>
+            </div>
+
+            <!-- Total Sample Frequency N (Σ gyakorisag) -->
+            <div>
+              <label for="sampleSizeInput" class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Összes elemszám / Σ gyakoriság (N)
+              </label>
+              <div class="flex items-center gap-2.5">
+                <input id="sampleSizeInput" type="number" min="100" max="50000000" step="100" value="1200"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
+                <label class="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap cursor-pointer select-none px-1">
+                  <input id="autoNCheckbox" type="checkbox" checked class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
+                  Automatikus
+                </label>
+              </div>
+            </div>
+
+            <!-- Custom Dropdown: Significance level alpha -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Szignifikanciaszint (α)
+              </label>
+              <div id="alphaDropdown" data-value="random"></div>
+            </div>
+
+            <!-- Custom Dropdown: Extra variables in CSV -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                CSV oszlopok felépítése (mindig van gyakorisag!)
+              </label>
+              <div id="extraVarsDropdown" data-value="0"></div>
+            </div>
+
+            <!-- Custom Dropdown: Relationship mode -->
+            <div>
+              <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                Összefüggés jellege a generált mintában
+              </label>
+              <div id="relationModeDropdown" data-value="exam"></div>
+            </div>
+
+            <!-- Custom Dropdown: CSV delimiter & column padding -->
+            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                  CSV oszlopelválasztó karakter
+                </label>
+                <div id="delimiterDropdown" data-value=";"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                  CSV formázás / oszlopszélesség
+                </label>
+                <div id="csvPadDropdown" data-value="compact"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
+            <p id="generatorStatusNote" class="text-xs text-zinc-500 dark:text-zinc-400">
+              A generált CSV mindig tartalmazza a <span class="font-mono text-zinc-800 dark:text-zinc-200">gyakorisag</span> oszlopot és teljesíti a <span class="font-mono">min(f*ᵢⱼ) ≥ 5</span> feltételt.
+            </p>
+            <button id="applyGenerateBtn" type="button" class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
+              Beállítások alkalmazása és generálás
+            </button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Exam Simulation Sheet (Moodle-inspired, spacious & clean) -->
+    <section id="examSection" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
+
+      <!-- Exam Prompt Header -->
+      <div class="space-y-5 pb-8 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span id="examBadge" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
+            Vizsgafeladat #1
+          </span>
+          <span id="datasetMetaBadge" class="text-xs font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
+            —
+          </span>
+        </div>
+
+        <p id="examPromptText" class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
+          <!-- Populated dynamically -->
+        </p>
+
+        <div class="pt-1 flex flex-wrap items-center gap-3">
+          <button id="downloadCsvBtn" type="button"
+            class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 font-display font-semibold text-sm tracking-wide transition">
+            <span>ADATBÁZIS (.CSV)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+            </svg>
+          </button>
+
+          <button id="toggleCsvPreviewBtn" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-mono text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+            <span>CSV előnézet</span>
+          </button>
+
+          <button id="copyCsvBtn" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-mono text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+            <span>CSV másolása</span>
+          </button>
+
+          <span id="csvFilenameHint" class="text-xs font-mono text-zinc-400 dark:text-zinc-500 ml-1">
+            adatbazis.csv
+          </span>
+        </div>
+
+        <!-- Collapsible Live CSV Preview Box -->
+        <div id="csvPreviewBox" class="hidden pt-2">
+          <div class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 pb-2 mb-2 border-b border-zinc-800">
+              <span id="csvPreviewMeta">CSV minta</span>
+              <span>UTF-8 BOM</span>
+            </div>
+            <pre id="csvPreviewPre" class="whitespace-pre"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Questions Form -->
+      <form id="examForm" class="space-y-9" onsubmit="return false;">
+
+        <!-- Q1: Empirical relative frequency (%) -->
+        <div class="space-y-2.5" data-qblock="q1">
+          <label for="q1Input" id="q1Label" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed">
+            1. Mennyi a ... tapasztalati relatív gyakorisága százalékban?
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <input id="q1Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 29,78"
+              class="w-40 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q1Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+        </div>
+
+        <!-- Q2: Calculated Chi-square -->
+        <div class="space-y-2.5" data-qblock="q2">
+          <label for="q2Input" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            2. A becsült (számított) khi-négyzet értéke:
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <input id="q2Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 22,78"
+              class="w-40 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q2Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+        </div>
+
+        <!-- Q3: Critical Chi-square -->
+        <div class="space-y-2.5" data-qblock="q3">
+          <label for="q3Input" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            3. Kritikus khi-négyzet értéke:
+          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <input id="q3Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 14,68"
+              class="w-40 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q3Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+        </div>
+
+        <!-- Q4: Hypothesis Decision Radio -->
+        <div class="space-y-3" data-qblock="q4">
+          <p id="q4Label" class="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            4. A minta alapján a vizsgált változók között...
+          </p>
+          <div id="q4Options" class="space-y-2.5 pt-1"></div>
+          <div id="q4Feedback" class="text-xs font-medium hidden pt-1"></div>
+        </div>
+
+        <!-- Grid for the 3 Association Coefficients -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-2">
+          <div class="space-y-2.5" data-qblock="q5">
+            <label for="q5Input" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+              5. Cramér-féle V-együttható értéke:
+            </label>
+            <input id="q5Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 0,09"
+              class="w-36 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q5Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+
+          <div class="space-y-2.5" data-qblock="q6">
+            <label for="q6Input" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+              6. Csuprov-féle asszociációs együttható értéke:
+            </label>
+            <input id="q6Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 0,09"
+              class="w-36 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q6Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+
+          <div class="space-y-2.5" data-qblock="q7">
+            <label for="q7Input" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+              7. Kontingencia együttható értéke:
+            </label>
+            <input id="q7Input" type="text" inputmode="decimal" autocomplete="off" placeholder="pl. 0,15"
+              class="w-36 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition" />
+            <div id="q7Feedback" class="text-xs font-medium hidden"></div>
+          </div>
+        </div>
+
+        <!-- Q8: Pearson Residuals Statement -->
+        <div class="space-y-3 pt-2" data-qblock="q8">
+          <p class="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            8. Melyik állítás igaz? <span class="text-zinc-400 dark:text-zinc-500 font-normal">(Pearson-féle maradékok alapján)</span>
+          </p>
+          <div id="q8Options" class="space-y-2.5 pt-1"></div>
+          <div id="q8Feedback" class="text-xs font-medium hidden pt-1"></div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="checkAnswersBtn" type="button"
+              class="font-display font-medium text-sm px-6 py-3 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+              Válaszok ellenőrzése
+            </button>
+            <button id="toggleSolutionBtn" type="button"
+              class="font-display font-medium text-sm px-5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+              Megoldókulcs mutatása
+            </button>
+          </div>
+
+          <button id="exportHtmlBtn" type="button"
+            class="font-display font-medium text-sm px-4 py-3 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80 transition inline-flex items-center gap-2">
+            <span>answer-<span id="exportDateSlug">date</span>.html letöltése</span>
+            <span>↗</span>
+          </button>
+        </div>
+
+        <!-- Score Banner -->
+        <div id="scoreBanner" class="hidden rounded-2xl p-6 border"></div>
+      </form>
+    </section>
+
+    <!-- Full Step-by-Step Solution & Tables Section -->
+    <section id="solutionSection" class="hidden space-y-10">
+
+      <!-- Summary Metrics Card -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+          <div>
+            <h2 class="font-display font-semibold text-xl text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Részletes megoldókulcs és levezetés
+            </h2>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              Minden mutató a vizsgakövetelmény szerint 2 tizedesjegyre kerekítve (zárójelben a pontos érték).
+            </p>
+          </div>
+          <button id="exportHtmlBtn2" type="button"
+            class="font-display text-xs font-medium px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+            📄 Mentés HTML-ként (answer.html)
+          </button>
+        </div>
+
+        <div id="metricsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+
+        <div class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
+          <h3 class="font-display font-semibold text-sm text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
+            Alkalmazott képletek (11. előadás)
+          </h3>
+          <div id="formulasBlock" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Large Matrix Notice & Top Residuals (shown automatically when r > 18 or c > 18) -->
+      <div id="largeMatrixNotice" class="hidden bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 rounded-2xl p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="font-display font-semibold text-base text-amber-950 dark:text-amber-200" id="largeMatrixTitle">
+              Extrém méretű tábla előnézet
+            </h3>
+            <p class="text-xs text-amber-800 dark:text-amber-300 mt-1" id="largeMatrixDesc"></p>
+          </div>
+          <button id="expandFullTablesBtn" type="button"
+            class="font-display text-xs font-medium px-4 py-2 rounded-lg bg-amber-900 dark:bg-amber-700 text-white hover:bg-amber-800 dark:hover:bg-amber-600 transition">
+            Teljes mátrix kibontása a böngészőben
+          </button>
+        </div>
+        <div id="topResidualsSummary" class="pt-2"></div>
+      </div>
+
+      <!-- Table 1: Observed Contingency Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div>
+          <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+            1. Tapasztalati gyakoriságok – Kontingenciatábla (<span class="font-mono">fᵢⱼ</span>)
+          </h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Excel Kimutatás (Pivot-tábla: Értékek = <span class="font-mono">Összeg / gyakorisag</span>) eredménye peremgyakoriságokkal és megoszlási %-okkal.
+          </p>
+        </div>
+        <div id="observedTableContainer"></div>
+      </div>
+
+      <!-- Table 2: Expected Frequencies Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div>
+          <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+            2. Elméleti (feltételezett) gyakoriságok (<span class="font-mono">f*ᵢⱼ</span>)
+          </h3>
+          <p id="expectedCheckNote" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Képlet: (sorvégösszeg × oszlopvégösszeg) / N.
+          </p>
+        </div>
+        <div id="expectedTableContainer"></div>
+      </div>
+
+      <!-- Table 3: Pearson Residuals Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+              3. Pearson-féle maradékok (<span class="font-mono">rᵢⱼ</span>)
+            </h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              Képlet: <span class="font-mono">(fᵢⱼ − f*ᵢⱼ) / √f*ᵢⱼ</span>. Négyzetösszegük adja a számított χ² értéket.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
+              r &gt; +2: szignifikánsan nagyobb
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70">
+              r &lt; −2: szignifikánsan kisebb
+            </span>
+          </div>
+        </div>
+        <div id="residualsTableContainer"></div>
+      </div>
+
+      <!-- Excel Cheat Sheet -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
+        <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
+          Magyar Excel lépésről lépésre puska ehhez a feladathoz
+        </h3>
+        <ol id="excelGuideList" class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
+      </div>
+
+    </section>
+
+    <footer class="pt-4 pb-36 text-center text-xs text-zinc-400 dark:text-zinc-500">
+      Statisztika I. • Khi-négyzet (χ²) gyakorló és gyakorisági CSV-generátor • GitHub Pages kompatibilis
+    </footer>
+
+  </main>
+
+  <!-- Floating Tool Switcher (GitHub Pages multi-tool navigation) -->
+  <nav aria-label="Feladattípus választó"
+    class="fixed bottom-5 right-5 z-50 flex flex-col items-stretch gap-1 p-1.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 shadow-lg shadow-zinc-900/10 dark:shadow-black/40">
+    <a href="./index.html" aria-current="page"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[11px] font-semibold">χ²</span>
+      <span>Khi-négyzet</span>
+    </a>
+    <a href="./lanc-bazis-terv.html"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[10px] font-semibold">V%</span>
+      <span>Lánc • Bázis • Terv</span>
+    </a>
+    <a href="./leiro.html"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
+      <span>Leíró statisztika</span>
+    </a>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM DROPDOWN UI COMPONENT (Zero native <select> elements)
+    // =========================================================================
+
+    const customDropdownRegistry = new Map();
+
+    class CustomDropdown {
+      constructor(containerId, options, initialValue, onChange) {
+        this.container = document.getElementById(containerId);
+        this.options = options;
+        this.value = initialValue ?? (options[0] ? options[0].value : '');
+        this.onChange = onChange || (() => {});
+        this.isOpen = false;
+        this.render();
+        customDropdownRegistry.set(containerId, this);
+      }
+
+      getValue() {
+        return this.value;
+      }
+
+      setValue(val, silent = false) {
+        const found = this.options.find(o => o.value === val);
+        if (!found) return;
+        this.value = val;
+        this.container.dataset.value = val;
+        this.updateTriggerLabel();
+        this.updateActiveStyles();
+        if (!silent) this.onChange(val);
+      }
+
+      render() {
+        this.container.classList.add('relative', 'select-none');
+        const currentOpt = this.options.find(o => o.value === this.value) || this.options[0];
+
+        this.container.innerHTML = `
+          <button type="button" data-dd-trigger
+            class="w-full flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/60 hover:bg-white dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 px-4 py-2.5 text-left text-sm text-zinc-900 dark:text-zinc-100 transition focus:outline-none">
+            <span data-dd-label class="truncate">${currentOpt ? currentOpt.label : ''}</span>
+            <svg data-dd-chevron class="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div data-dd-menu
+            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-50 max-h-64 overflow-y-auto thin-scroll">
+            ${this.options.map(opt => `
+              <button type="button" data-dd-opt="${opt.value}"
+                class="w-full flex items-center justify-between gap-3 px-4 py-2 text-left text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800/80">
+                <span class="truncate">${opt.label}</span>
+                <span data-dd-check class="text-xs font-mono text-zinc-900 dark:text-zinc-100 ${opt.value === this.value ? 'opacity-100' : 'opacity-0'}">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        this.triggerBtn = this.container.querySelector('[data-dd-trigger]');
+        this.labelSpan = this.container.querySelector('[data-dd-label]');
+        this.chevron = this.container.querySelector('[data-dd-chevron]');
+        this.menu = this.container.querySelector('[data-dd-menu]');
+        this.updateActiveStyles();
+
+        this.triggerBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (this.isOpen) {
+            this.close();
+          } else {
+            closeAllCustomDropdowns();
+            this.open();
+          }
+        });
+
+        this.menu.querySelectorAll('[data-dd-opt]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const v = btn.getAttribute('data-dd-opt');
+            this.setValue(v);
+            this.close();
+          });
+        });
+      }
+
+      updateTriggerLabel() {
+        const currentOpt = this.options.find(o => o.value === this.value);
+        if (currentOpt && this.labelSpan) {
+          this.labelSpan.textContent = currentOpt.label;
+        }
+      }
+
+      updateActiveStyles() {
+        if (!this.menu) return;
+        this.menu.querySelectorAll('[data-dd-opt]').forEach(btn => {
+          const active = btn.getAttribute('data-dd-opt') === this.value;
+          btn.classList.toggle('bg-zinc-100/80', active);
+          btn.classList.toggle('dark:bg-zinc-800', active);
+          btn.classList.toggle('font-medium', active);
+          btn.classList.toggle('text-zinc-950', active);
+          btn.classList.toggle('dark:text-white', active);
+          btn.classList.toggle('text-zinc-700', !active);
+          btn.classList.toggle('dark:text-zinc-300', !active);
+          const chk = btn.querySelector('[data-dd-check]');
+          if (chk) {
+            chk.classList.toggle('opacity-100', active);
+            chk.classList.toggle('opacity-0', !active);
+          }
+        });
+      }
+
+      open() {
+        this.isOpen = true;
+        this.menu.classList.remove('hidden');
+        this.chevron.classList.add('rotate-180');
+        this.triggerBtn.classList.add('border-zinc-900', 'dark:border-zinc-400', 'bg-white', 'dark:bg-zinc-800', 'ring-2', 'ring-zinc-900/10', 'dark:ring-zinc-100/10');
+      }
+
+      close() {
+        this.isOpen = false;
+        this.menu.classList.add('hidden');
+        this.chevron.classList.remove('rotate-180');
+        this.triggerBtn.classList.remove('border-zinc-900', 'dark:border-zinc-400', 'bg-white', 'dark:bg-zinc-800', 'ring-2', 'ring-zinc-900/10', 'dark:ring-zinc-100/10');
+      }
+    }
+
+    function closeAllCustomDropdowns() {
+      customDropdownRegistry.forEach(dd => dd.close());
+    }
+
+    document.addEventListener('click', closeAllCustomDropdowns);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAllCustomDropdowns();
+    });
+
+    // =========================================================================
+    // 2. HIGH-PRECISION STATISTICAL ENGINE (Scales cleanly past 256x256 / 512x512)
+    // =========================================================================
+
+    function logGamma(z) {
+      const g = 7;
+      const p = [
+        0.99999999999980993,
+        676.5203681218851,
+        -1259.1392167224028,
+        771.32342877765313,
+        -176.61502916214059,
+        12.507343278686905,
+        -0.13857109526572012,
+        9.9843695780195716e-6,
+        1.5056327351493116e-7,
+      ];
+      if (z < 0.5) {
+        return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+      }
+      z -= 1;
+      let x = p[0];
+      for (let i = 1; i < g + 2; i++) {
+        x += p[i] / (z + i);
+      }
+      const t = z + g + 0.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    // Upper regularized incomplete gamma Q(a, x) = P(Chi2_{2a} >= 2x)
+    function gammaQ(a, x) {
+      if (x <= 0) return 1.0;
+      if (a > 2000) {
+        const sd = Math.sqrt(a);
+        if (x < a - 14 * sd) return 1.0;
+        if (x > a + 16 * sd) return 0.0;
+      }
+      const maxIter = Math.max(600, Math.ceil(20 * Math.sqrt(a) + 200));
+      if (x < a + 1.0) {
+        let ap = a;
+        let sum = 1.0 / a;
+        let del = sum;
+        for (let n = 1; n <= maxIter; n++) {
+          ap += 1.0;
+          del *= x / ap;
+          sum += del;
+          if (Math.abs(del) < Math.abs(sum) * 1e-15) break;
+        }
+        const p = sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
+        return Math.max(0, 1.0 - p);
+      } else {
+        const FPMIN = 1e-300;
+        let b = x + 1.0 - a;
+        let c = 1.0 / FPMIN;
+        let d = 1.0 / b;
+        let h = d;
+        for (let i = 1; i <= maxIter; i++) {
+          const an = -i * (i - a);
+          b += 2.0;
+          d = an * d + b;
+          if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = b + an / c;
+          if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1.0 / d;
+          const del = d * c;
+          h *= del;
+          if (Math.abs(del - 1.0) < 1e-15) break;
+        }
+        return Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
+      }
+    }
+
+    function chi2RightTailP(chi2, df) {
+      if (chi2 <= 0) return 1.0;
+      return gammaQ(df / 2.0, chi2 / 2.0);
+    }
+
+    function normInv(p) {
+      const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+      const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+      const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+      const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+      const plow = 0.02425;
+      const phigh = 1 - plow;
+      let q, r;
+      if (p < plow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+               ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+      }
+      if (phigh < p) {
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                 ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+      }
+      q = p - 0.5;
+      r = q * q;
+      return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+             (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+
+    function chi2CritRight(alpha, df) {
+      const z = normInv(1.0 - alpha);
+      const h = 2.0 / (9.0 * df);
+      let x = df * Math.pow(Math.max(0.05, 1.0 - h + z * Math.sqrt(h)), 3);
+      const a = df / 2.0;
+      const logNorm = a * Math.LN2 + logGamma(a);
+
+      for (let iter = 0; iter < 30; iter++) {
+        const q = gammaQ(a, x / 2.0);
+        const diff = q - alpha;
+        if (Math.abs(diff) < 1e-13) break;
+        const pdf = Math.exp((a - 1.0) * Math.log(x) - x / 2.0 - logNorm);
+        if (pdf <= 0) break;
+        const step = diff / pdf;
+        const nextX = x + step;
+        x = nextX > 0 ? nextX : x * 0.5;
+        if (Math.abs(step) < 1e-13 * x) break;
+      }
+      return x;
+    }
+
+    function round2(val) {
+      const sign = val < 0 ? -1 : 1;
+      return sign * Math.round((Math.abs(val) + 1e-12) * 100) / 100;
+    }
+
+    function fmtHu(val, digits = 2) {
+      return Number(val).toFixed(digits).replace('.', ',');
+    }
+
+    function parseHuFloat(raw) {
+      if (typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/\s+/g, '').replace('%', '').replace(',', '.');
+      if (cleaned === '') return NaN;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    // Fast O(1) per-cell Poisson / Normal-approx count sampler (runs 256x256 in ~3ms!)
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function samplePoissonFast(lambda) {
+      if (lambda <= 0) return 0;
+      if (lambda < 30) {
+        const L = Math.exp(-lambda);
+        let k = 0;
+        let p = 1.0;
+        do {
+          k++;
+          p *= Math.random();
+        } while (p > L);
+        return k - 1;
+      }
+      // Accurate normal + skewness continuity approximation for large lambda
+      const z = randn();
+      return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * z + (z * z - 1) / 6));
+    }
+
+    // =========================================================================
+    // 3. REALISTIC DUMMY SCENARIOS (Including Jövedelem × Megtakarítás!)
+    // =========================================================================
+
+    const SCENARIOS = [
+      {
+        id: 'income_saving',
+        title: 'Jövedelmi kategória és megtakarítási forma (jovedelem;megtakaritas;gyakorisag)',
+        promptPair: 'a háztartások jövedelmi kategóriája és a választott megtakarítási forma',
+        decisionPair: 'a jövedelmi helyzet és a megtakarítási forma',
+        rowHeader: 'jovedelem',
+        colHeader: 'megtakaritas',
+        rowLabelShort: 'Jövedelem',
+        colLabelShort: 'Megtakarítás',
+        rowPrefix: 'Jövedelem_sáv',
+        colPrefix: 'Megtakarítás_típus',
+        rows: [
+          { label: 'Alacsony', q1: 'az alacsony jövedelműek', q8: 'Az alacsony jövedelműeknél' },
+          { label: 'Közepes', q1: 'a közepes jövedelműek', q8: 'A közepes jövedelműeknél' },
+          { label: 'Magas', q1: 'a magas jövedelműek', q8: 'A magas jövedelműeknél' },
+          { label: 'Kiemelt', q1: 'a kiemelt jövedelműek', q8: 'A kiemelt jövedelműeknél' },
+          { label: 'Felső-közép', q1: 'a felső-közép jövedelműek', q8: 'A felső-közép jövedelműeknél' },
+        ],
+        cols: [
+          { label: 'Bankbetét', q1: 'a bankbetétet választók', q8: 'a bankbetét gyakorisága' },
+          { label: 'Állampapír', q1: 'az állampapírt választók', q8: 'az állampapír gyakorisága' },
+          { label: 'Befektetési alap', q1: 'a befektetési alapot választók', q8: 'a befektetési alap gyakorisága' },
+          { label: 'Részvény/ETF', q1: 'a részvényt vagy ETF-et választók', q8: 'a részvény/ETF gyakorisága' },
+          { label: 'Valuta/Arany', q1: 'a valutát vagy aranyat választók', q8: 'a valuta/arany megtakarítás gyakorisága' },
+        ],
+        weights: [
+          [133, 73, 37, 19, 24],
+          [101, 115, 73, 38, 41],
+          [57, 102, 106, 67, 52],
+          [26, 59, 85, 125, 64],
+          [44, 88, 96, 82, 58],
+        ],
+        distractors: [
+          { name: 'regio', values: ['Közép-Magyarország', 'Dunántúl', 'Alföld'], probs: [0.38, 0.32, 0.30] },
+          { name: 'eletkor_sav', values: ['18-34', '35-54', '55+'], probs: [0.30, 0.42, 0.28] },
+          { name: 'nem', values: ['Férfi', 'Nő'], probs: [0.49, 0.51] },
+        ],
+      },
+      {
+        id: 'bmi',
+        title: 'Szülők és utódaik BMI kategóriája (szulo_bmi;utod_bmi;gyakorisag – 11. előadás)',
+        promptPair: 'a szülők és utódaik BMI-je',
+        decisionPair: 'a szülők és utódaik testtömeg indexe',
+        rowHeader: 'szulo_bmi',
+        colHeader: 'utod_bmi',
+        rowLabelShort: 'Szülő BMI',
+        colLabelShort: 'Utód BMI',
+        rowPrefix: 'Szülő_BMI_kat',
+        colPrefix: 'Utód_BMI_kat',
+        rows: [
+          { label: 'kórosan elhízott', q1: 'a kórosan elhízott szülők', q8: 'A kórosan elhízott szülőknél' },
+          { label: 'normális', q1: 'a normális testtömegű szülők', q8: 'A normális testtömegű szülőknél' },
+          { label: 'sovány', q1: 'a sovány szülők', q8: 'A sovány szülőknél' },
+          { label: 'túlsúlyos', q1: 'a túlsúlyos szülők', q8: 'A túlsúlyos szülőknél' },
+          { label: 'enyhén túlsúlyos', q1: 'az enyhén túlsúlyos szülők', q8: 'Az enyhén túlsúlyos szülőknél' },
+        ],
+        cols: [
+          { label: 'kórosan elhízott', q1: 'a kórosan elhízott utódok', q8: 'a kórosan elhízott utódok gyakorisága' },
+          { label: 'normális', q1: 'a normális súlyú utódok', q8: 'a normális súlyú utódok gyakorisága' },
+          { label: 'sovány', q1: 'a sovány utódok', q8: 'a sovány utódok gyakorisága' },
+          { label: 'túlsúlyos', q1: 'a túlsúlyos utódok', q8: 'a túlsúlyos utódok gyakorisága' },
+          { label: 'enyhén túlsúlyos', q1: 'az enyhén túlsúlyos utódok', q8: 'az enyhén túlsúlyos utódok gyakorisága' },
+        ],
+        weights: [
+          [26, 9, 5, 16, 12],
+          [8, 28, 12, 11, 13],
+          [4, 13, 18, 5, 6],
+          [15, 10, 5, 22, 14],
+          [11, 14, 7, 15, 18],
+        ],
+        distractors: [
+          { name: 'szulo_neme', values: ['férfi', 'nő'], probs: [0.48, 0.52] },
+          { name: 'telepulestipus', values: ['főváros', 'megyeszékhely', 'kisváros', 'község'], probs: [0.22, 0.28, 0.28, 0.22] },
+          { name: 'korcsoport', values: ['30-39', '40-49', '50+'], probs: [0.35, 0.43, 0.22] },
+        ],
+      },
+      {
+        id: 'labor',
+        title: 'Régió és munkaerőpiaci aktivitás (aktivitas;regio;gyakorisag – 11. előadás)',
+        promptPair: 'a munkaerőpiaci aktivitás és a lakóhely régiója',
+        decisionPair: 'a munkaerőpiaci státusz és a régió',
+        rowHeader: 'aktivitas',
+        colHeader: 'regio',
+        rowLabelShort: 'Aktivitás',
+        colLabelShort: 'Régió',
+        rowPrefix: 'Aktivitás_kat',
+        colPrefix: 'Régió_kód',
+        rows: [
+          { label: 'foglalkoztatott', q1: 'a foglalkoztatottak', q8: 'A foglalkoztatottak körében' },
+          { label: 'inaktív', q1: 'az inaktívak', q8: 'Az inaktívak körében' },
+          { label: 'munkanélküli', q1: 'a munkanélküliek', q8: 'A munkanélküliek körében' },
+          { label: 'tanuló', q1: 'a nappali tagozatos tanulók', q8: 'A nappali tagozatos tanulók körében' },
+          { label: 'nyugdíjas', q1: 'a nyugdíjasok', q8: 'A nyugdíjasok körében' },
+        ],
+        cols: [
+          { label: 'Észak-Alföld', q1: 'az észak-alföldi lakosok', q8: 'az észak-alföldi lakosok gyakorisága' },
+          { label: 'Nyugat-Dunántúl', q1: 'a nyugat-dunántúli lakosok', q8: 'a nyugat-dunántúli lakosok gyakorisága' },
+          { label: 'Közép-Magyarország', q1: 'a közép-magyarországi lakosok', q8: 'a közép-magyarországi lakosok gyakorisága' },
+          { label: 'Dél-Alföld', q1: 'a dél-alföldi lakosok', q8: 'a dél-alföldi lakosok gyakorisága' },
+          { label: 'Észak-Magyarország', q1: 'az észak-magyarországi lakosok', q8: 'az észak-magyarországi lakosok gyakorisága' },
+        ],
+        weights: [
+          [18, 29, 34, 21, 16],
+          [22, 14, 13, 20, 24],
+          [14, 5, 6, 11, 16],
+          [16, 11, 18, 13, 11],
+          [19, 16, 15, 20, 21],
+        ],
+        distractors: [
+          { name: 'nem', values: ['férfi', 'nő'], probs: [0.47, 0.53] },
+          { name: 'csaladi_allapot', values: ['egyedülálló', 'házas', 'elvált'], probs: [0.32, 0.52, 0.16] },
+          { name: 'jogositvany', values: ['van', 'nincs'], probs: [0.68, 0.32] },
+        ],
+      },
+      {
+        id: 'edu_income',
+        title: 'Iskolai végzettség és jövedelmi sáv (vegzettseg;jovedelem_sav;gyakorisag)',
+        promptPair: 'az iskolai végzettség és a havi nettó jövedelmi sáv',
+        decisionPair: 'az iskolai végzettség és a jövedelmi kategória',
+        rowHeader: 'vegzettseg',
+        colHeader: 'jovedelem_sav',
+        rowLabelShort: 'Végzettség',
+        colLabelShort: 'Jövedelem sáv',
+        rowPrefix: 'Végzettség_szint',
+        colPrefix: 'Jövedelem_kategória',
+        rows: [
+          { label: 'Alapfokú', q1: 'az alapfokú végzettségűek', q8: 'Az alapfokú végzettségűeknél' },
+          { label: 'Szakmunkás', q1: 'a szakmunkás végzettségűek', q8: 'A szakmunkás végzettségűeknél' },
+          { label: 'Érettségi', q1: 'az érettségizettek', q8: 'Az érettségizetteknél' },
+          { label: 'Felsőfokú', q1: 'a felsőfokú végzettségűek', q8: 'A felsőfokú végzettségűeknél' },
+          { label: 'Posztgraduális', q1: 'a posztgraduális végzettségűek', q8: 'A posztgraduális végzettségűeknél' },
+        ],
+        cols: [
+          { label: 'Alacsony', q1: 'az alacsony jövedelműek', q8: 'az alacsony jövedelműek gyakorisága' },
+          { label: 'Alsó-közép', q1: 'az alsó-közép jövedelműek', q8: 'az alsó-közép jövedelműek gyakorisága' },
+          { label: 'Felső-közép', q1: 'a felső-közép jövedelműek', q8: 'a felső-közép jövedelműek gyakorisága' },
+          { label: 'Magas', q1: 'a magas jövedelműek', q8: 'a magas jövedelműek gyakorisága' },
+          { label: 'Kiemelt', q1: 'a kiemelt jövedelműek', q8: 'a kiemelt jövedelműek gyakorisága' },
+        ],
+        weights: [
+          [26, 15, 6, 3, 2],
+          [18, 25, 14, 6, 4],
+          [12, 22, 24, 12, 6],
+          [5, 12, 26, 28, 16],
+          [3, 6, 14, 24, 22],
+        ],
+        distractors: [
+          { name: 'agazat', values: ['ipar', 'szolgáltatás', 'mezőgazdaság'], probs: [0.34, 0.50, 0.16] },
+          { name: 'munkarend', values: ['teljes', 'részmunkaidős'], probs: [0.82, 0.18] },
+          { name: 'nem', values: ['férfi', 'nő'], probs: [0.49, 0.51] },
+        ],
+      },
+      {
+        id: 'wheat',
+        title: 'Műtrágyázás és őszi búza minősége (mutragya;buza_minoseg;gyakorisag)',
+        promptPair: 'a műtrágyázási kezelés és az őszi búza malmi minősége',
+        decisionPair: 'a tápanyag-utánpótlás szintje és a búza minőségi osztálya',
+        rowHeader: 'mutragya',
+        colHeader: 'buza_minoseg',
+        rowLabelShort: 'Műtrágya',
+        colLabelShort: 'Búza minőség',
+        rowPrefix: 'Kezelés_dózis',
+        colPrefix: 'Minőség_osztály',
+        rows: [
+          { label: 'Kontroll', q1: 'a kontroll parcellák', q8: 'A kontroll kezelésű tételeknél' },
+          { label: 'Alacsony dózis', q1: 'az alacsony dózissal kezelt tételek', q8: 'Az alacsony dózisú kezelésnél' },
+          { label: 'Közepes dózis', q1: 'a közepes dózissal kezelt tételek', q8: 'A közepes dózisú kezelésnél' },
+          { label: 'Intenzív dózis', q1: 'az intenzív dózissal kezelt tételek', q8: 'Az intenzív dózisú kezelésnél' },
+          { label: 'Osztott kezelés', q1: 'az osztott kezelésű tételek', q8: 'Az osztott kezelésű tételeknél' },
+        ],
+        cols: [
+          { label: 'Takarmány', q1: 'a takarmány minőségű tételek', q8: 'a takarmány minőségű tételek gyakorisága' },
+          { label: 'Alap malmi', q1: 'az alap malmi tételek', q8: 'az alap malmi tételek gyakorisága' },
+          { label: 'Javító malmi', q1: 'a javító malmi tételek', q8: 'a javító malmi tételek gyakorisága' },
+          { label: 'Prémium', q1: 'a prémium minőségű tételek', q8: 'a prémium minőségű tételek gyakorisága' },
+          { label: 'Export extra', q1: 'az export extra tételek', q8: 'az export extra tételek gyakorisága' },
+        ],
+        weights: [
+          [28, 18, 7, 4, 3],
+          [18, 26, 15, 7, 5],
+          [9, 20, 27, 16, 9],
+          [5, 11, 22, 29, 18],
+          [4, 9, 19, 25, 24],
+        ],
+        distractors: [
+          { name: 'talajtipus', values: ['csernozjom', 'réti talaj', 'barna erdőtalaj'], probs: [0.46, 0.29, 0.25] },
+          { name: 'elovetemeny', values: ['kukorica', 'napraforgó', 'borsó'], probs: [0.42, 0.33, 0.25] },
+          { name: 'ontozes', values: ['öntözött', 'öntözetlen'], probs: [0.35, 0.65] },
+        ],
+      },
+      {
+        id: 'smoking',
+        title: 'Dohányzás és légúti panaszok (dohanyzas;leguti_panasz;gyakorisag)',
+        promptPair: 'a dohányzási szokások és a légúti panaszok előfordulása',
+        decisionPair: 'a dohányzási státusz és a légúti tünetek',
+        rowHeader: 'dohanyzas',
+        colHeader: 'leguti_panasz',
+        rowLabelShort: 'Dohányzás',
+        colLabelShort: 'Légúti panasz',
+        rowPrefix: 'Dohányzás_kat',
+        colPrefix: 'Tünet_csoport',
+        rows: [
+          { label: 'Nem dohányzó', q1: 'a nem dohányzók', q8: 'A nem dohányzóknál' },
+          { label: 'Leszokott', q1: 'a leszokott válaszadók', q8: 'A leszokott válaszadóknál' },
+          { label: 'Alkalmi dohányos', q1: 'az alkalmi dohányosok', q8: 'Az alkalmi dohányosoknál' },
+          { label: 'Napi dohányos', q1: 'a napi dohányosok', q8: 'A napi dohányosoknál' },
+          { label: 'Erős dohányos', q1: 'az erős dohányosok', q8: 'Az erős dohányosoknál' },
+        ],
+        cols: [
+          { label: 'Tünetmentes', q1: 'a tünetmentes személyek', q8: 'a tünetmentesek gyakorisága' },
+          { label: 'Enyhe köhögés', q1: 'az enyhe köhögést tapasztalók', q8: 'az enyhe köhögéses esetek gyakorisága' },
+          { label: 'Nehézlégzés', q1: 'a nehézlégzéssel küzdők', q8: 'a nehézlégzéses esetek gyakorisága' },
+          { label: 'Krónikus panasz', q1: 'a krónikus panaszosok', q8: 'a krónikus panaszosok gyakorisága' },
+          { label: 'Kezelés alatt', q1: 'a szakorvosi kezelés alatt állók', q8: 'a szakorvosi kezelés alatt állók gyakorisága' },
+        ],
+        weights: [
+          [35, 14, 6, 4, 3],
+          [22, 18, 11, 7, 5],
+          [16, 20, 14, 9, 6],
+          [8, 17, 22, 20, 13],
+          [4, 11, 18, 25, 21],
+        ],
+        distractors: [
+          { name: 'nem', values: ['férfi', 'nő'], probs: [0.51, 0.49] },
+          { name: 'sportolas', values: ['rendszeres', 'alkalmi', 'nem sportol'], probs: [0.26, 0.38, 0.36] },
+          { name: 'korcsoport', values: ['18-34', '35-54', '55+'], probs: [0.31, 0.39, 0.30] },
+        ],
+      },
+      {
+        id: 'payment',
+        title: 'Korcsoport és preferált fizetési mód (korcsoport;fizetesi_mod;gyakorisag)',
+        promptPair: 'a vásárlók korcsoportja és a preferált fizetési mód',
+        decisionPair: 'az életkorcsoport és a fizetési szokás',
+        rowHeader: 'korcsoport',
+        colHeader: 'fizetesi_mod',
+        rowLabelShort: 'Korcsoport',
+        colLabelShort: 'Fizetési mód',
+        rowPrefix: 'Kor_osztály',
+        colPrefix: 'Fizetés_típus',
+        rows: [
+          { label: '18-25 év', q1: 'a 18-25 éves vásárlók', q8: 'A 18-25 éves vásárlóknál' },
+          { label: '26-40 év', q1: 'a 26-40 éves vásárlók', q8: 'A 26-40 éves vásárlóknál' },
+          { label: '41-60 év', q1: 'a 41-60 éves vásárlók', q8: 'A 41-60 éves vásárlóknál' },
+          { label: '60 év felett', q1: 'a 60 év feletti vásárlók', q8: 'A 60 év feletti vásárlóknál' },
+          { label: '70 év felett', q1: 'a 70 év feletti vásárlók', q8: 'A 70 év feletti vásárlóknál' },
+        ],
+        cols: [
+          { label: 'Okostelefon', q1: 'az okostelefonnal fizetők', q8: 'az okostelefonos fizetések gyakorisága' },
+          { label: 'Bankkártya', q1: 'a bankkártyával fizetők', q8: 'a bankkártyás fizetések gyakorisága' },
+          { label: 'Készpénz', q1: 'a készpénzzel fizetők', q8: 'a készpénzes fizetések gyakorisága' },
+          { label: 'Utalvány', q1: 'az utalvánnyal fizetők', q8: 'az utalványos fizetések gyakorisága' },
+          { label: 'Átutalás', q1: 'az átutalással fizetők', q8: 'az átutalásos fizetések gyakorisága' },
+        ],
+        weights: [
+          [32, 24, 6, 4, 12],
+          [26, 30, 9, 7, 14],
+          [11, 28, 19, 12, 10],
+          [4, 16, 31, 15, 5],
+          [2, 10, 34, 16, 3],
+        ],
+        distractors: [
+          { name: 'uzlettipus', values: ['szupermarket', 'diszkont', 'szaküzlet'], probs: [0.44, 0.36, 0.20] },
+          { name: 'husegkartya', values: ['igen', 'nem'], probs: [0.62, 0.38] },
+          { name: 'nem', values: ['férfi', 'nő'], probs: [0.46, 0.54] },
+        ],
+      },
+      {
+        id: 'study',
+        title: 'Heti tanulási idő és vizsgaérdemjegy (heti_tanulas;erdemjegy;gyakorisag)',
+        promptPair: 'a heti felkészülési idő és a vizsgaérdemjegy',
+        decisionPair: 'a tanulásra fordított idő és a megszerzett érdemjegy',
+        rowHeader: 'heti_tanulas',
+        colHeader: 'erdemjegy',
+        rowLabelShort: 'Heti tanulás',
+        colLabelShort: 'Érdemjegy',
+        rowPrefix: 'Tanulás_sáv',
+        colPrefix: 'Érdemjegy_kat',
+        rows: [
+          { label: '2 óra alatt', q1: 'a heti 2 óránál kevesebbet tanulók', q8: 'A heti 2 óra alatt tanulóknál' },
+          { label: '2-5 óra', q1: 'a heti 2-5 órát tanulók', q8: 'A heti 2-5 órát tanulóknál' },
+          { label: '6-10 óra', q1: 'a heti 6-10 órát tanulók', q8: 'A heti 6-10 órát tanulóknál' },
+          { label: '10 óra felett', q1: 'a heti 10 óra felett tanulók', q8: 'A heti 10 óra felett tanulóknál' },
+          { label: '15 óra felett', q1: 'a heti 15 óra felett tanulók', q8: 'A heti 15 óra felett tanulóknál' },
+        ],
+        cols: [
+          { label: 'Elégtelen', q1: 'az elégtelen érdemjegyet szerzők', q8: 'az elégtelen érdemjegyek gyakorisága' },
+          { label: 'Elégséges', q1: 'az elégséges érdemjegyet szerzők', q8: 'az elégséges érdemjegyek gyakorisága' },
+          { label: 'Közepes', q1: 'a közepes érdemjegyet szerzők', q8: 'a közepes érdemjegyek gyakorisága' },
+          { label: 'Jó', q1: 'a jó érdemjegyet szerzők', q8: 'a jó érdemjegyek gyakorisága' },
+          { label: 'Jeles', q1: 'a jeles érdemjegyet szerzők', q8: 'a jeles érdemjegyek gyakorisága' },
+        ],
+        weights: [
+          [28, 22, 10, 5, 3],
+          [16, 26, 22, 11, 6],
+          [7, 15, 26, 24, 14],
+          [4, 8, 16, 28, 26],
+          [2, 5, 11, 24, 32],
+        ],
+        distractors: [
+          { name: 'tagozat', values: ['nappali', 'levelező'], probs: [0.74, 0.26] },
+          { name: 'kar', values: ['GTK', 'MÉK', 'IK', 'TTK'], probs: [0.45, 0.22, 0.18, 0.15] },
+          { name: 'nem', values: ['férfi', 'nő'], probs: [0.48, 0.52] },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // 4. SCALABLE GENERATOR (2×2 up to 512×512 with `gyakorisag` column)
+    // =========================================================================
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    // Build category descriptors up to arbitrary r or c (e.g. 256 or 512)
+    function buildCategoryList(baseList, count, prefix, isRow) {
+      if (count <= baseList.length) {
+        return baseList.slice(0, count);
+      }
+      const padDigits = count >= 100 ? 3 : 2;
+      const out = [];
+      for (let idx = 0; idx < count; idx++) {
+        const code = `${prefix}_${String(idx + 1).padStart(padDigits, '0')}`;
+        if (isRow) {
+          out.push({
+            label: code,
+            q1: `a(z) „${code}” kategóriába tartozók`,
+            q8: `A(z) „${code}” sornál`,
+          });
+        } else {
+          out.push({
+            label: code,
+            q1: `a(z) „${code}” oszlopba tartozók`,
+            q8: `a(z) „${code}” oszlop gyakorisága`,
+          });
+        }
+      }
+      return out;
+    }
+
+    function computeTableStats(obs, alpha) {
+      const r = obs.length;
+      const c = obs[0].length;
+      const rowSums = new Array(r).fill(0);
+      const colSums = new Array(c).fill(0);
+      let N = 0;
+
+      for (let i = 0; i < r; i++) {
+        const row = obs[i];
+        let rs = 0;
+        for (let j = 0; j < c; j++) {
+          const v = row[j];
+          rs += v;
+          colSums[j] += v;
+        }
+        rowSums[i] = rs;
+        N += rs;
+      }
+
+      const exp = new Array(r);
+      const res = new Array(r);
+      let minExp = Infinity;
+      let chi2 = 0;
+
+      for (let i = 0; i < r; i++) {
+        const expRow = new Array(c);
+        const resRow = new Array(c);
+        const rs = rowSums[i];
+        const obsRow = obs[i];
+        for (let j = 0; j < c; j++) {
+          const e = (rs * colSums[j]) / N;
+          expRow[j] = e;
+          if (e < minExp) minExp = e;
+          const rij = (obsRow[j] - e) / Math.sqrt(e);
+          resRow[j] = rij;
+          chi2 += rij * rij;
+        }
+        exp[i] = expRow;
+        res[i] = resRow;
+      }
+
+      const df = (r - 1) * (c - 1);
+      const chi2Crit = chi2CritRight(alpha, df);
+      const pValue = chi2RightTailP(chi2, df);
+      const k = Math.min(r, c);
+      const cramerV = Math.sqrt(chi2 / (N * (k - 1)));
+      const csuprovT = Math.sqrt(chi2 / (N * Math.sqrt(df)));
+      const contingencyC = Math.sqrt(chi2 / (chi2 + N));
+
+      return {
+        r, c, N, alpha, df,
+        obs, rowSums, colSums, exp, minExp, res,
+        chi2, chi2Crit, pValue,
+        cramerV, csuprovT, contingencyC,
+        significant: chi2 > chi2Crit,
+      };
+    }
+
+    // Fast O(r * c) table generator that works smoothly from 2x2 up to 512x512
+    function sampleFastContingencyTable(r, c, targetN, scenario, dependent) {
+      // Construct smooth realistic row & column marginal weights
+      const rowW = new Float64Array(r);
+      const colW = new Float64Array(c);
+      let sumRW = 0, sumCW = 0;
+
+      if (r <= scenario.weights.length && c <= scenario.weights[0].length) {
+        for (let i = 0; i < r; i++) {
+          let s = 0;
+          for (let j = 0; j < c; j++) s += scenario.weights[i][j];
+          rowW[i] = s;
+          sumRW += s;
+        }
+        for (let j = 0; j < c; j++) {
+          let s = 0;
+          for (let i = 0; i < r; i++) s += scenario.weights[i][j];
+          colW[j] = s;
+          sumCW += s;
+        }
+      } else {
+        for (let i = 0; i < r; i++) {
+          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.sin(i * 0.37 + 0.5)) * (0.85 + 0.3 * Math.random());
+          rowW[i] = w;
+          sumRW += w;
+        }
+        for (let j = 0; j < c; j++) {
+          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.cos(j * 0.31 + 0.2)) * (0.85 + 0.3 * Math.random());
+          colW[j] = w;
+          sumCW += w;
+        }
+      }
+
+      // Enforce floor on marginals so min(f*_ij) >= 5 is guaranteed
+      for (let i = 0; i < r; i++) rowW[i] = 0.78 * (rowW[i] / sumRW) + 0.22 * (1 / r);
+      for (let j = 0; j < c; j++) colW[j] = 0.78 * (colW[j] / sumCW) + 0.22 * (1 / c);
+
+      const strength = dependent ? (0.26 + Math.random() * 0.45) : 0.0;
+      const useScenarioWeights = r <= scenario.weights.length && c <= scenario.weights[0].length;
+      let scenSum = 0;
+      if (useScenarioWeights) {
+        for (let i = 0; i < r; i++) {
+          for (let j = 0; j < c; j++) scenSum += scenario.weights[i][j];
+        }
+      }
+
+      // Build unnormalized expected intensity matrix
+      const rawP = new Array(r);
+      let totalP = 0;
+      const phaseShift = Math.random() * Math.PI;
+      for (let i = 0; i < r; i++) {
+        const rowArr = new Float64Array(c);
+        const u = i / Math.max(1, r - 1) - 0.5;
+        for (let j = 0; j < c; j++) {
+          const indep = rowW[i] * colW[j];
+          let pVal;
+          if (!dependent) {
+            pVal = indep;
+          } else if (useScenarioWeights) {
+            const assoc = scenario.weights[i][j] / scenSum;
+            pVal = ((1 - strength) * indep + strength * assoc) * (0.95 + 0.10 * Math.random());
+          } else {
+            // Smooth diagonal/ridge correlation for arbitrary r x c (e.g. 256x256)
+            const v = j / Math.max(1, c - 1) - 0.5;
+            const ridge = Math.exp(-3.5 * (u - v) * (u - v)) + 0.25 * Math.cos(3 * (u + v) + phaseShift);
+            pVal = indep * (1 + strength * 0.9 * ridge);
+          }
+          rowArr[j] = Math.max(1e-9, pVal);
+          totalP += rowArr[j];
+        }
+        rawP[i] = rowArr;
+      }
+
+      // Sample integer cell frequencies via fast Poisson and match targetN
+      const obs = new Array(r);
+      let currentSum = 0;
+      for (let i = 0; i < r; i++) {
+        const obsRow = new Array(c);
+        const pRow = rawP[i];
+        for (let j = 0; j < c; j++) {
+          const lam = (pRow[j] / totalP) * targetN;
+          const cnt = Math.max(3, samplePoissonFast(lam));
+          obsRow[j] = cnt;
+          currentSum += cnt;
+        }
+        obs[i] = obsRow;
+      }
+
+      // Adjust total sum to exact targetN if user specified fixed N (only for reasonable delta)
+      let diff = targetN - currentSum;
+      const totalCells = r * c;
+      let guard = 0;
+      while (diff !== 0 && guard < Math.min(200000, Math.abs(diff) * 4 + 100)) {
+        guard++;
+        const ri = Math.floor(Math.random() * r);
+        const ci = Math.floor(Math.random() * c);
+        if (diff > 0) {
+          obs[ri][ci]++;
+          diff--;
+        } else if (obs[ri][ci] > 6) {
+          obs[ri][ci]--;
+          diff++;
+        }
+        if (totalCells > 10000 && Math.abs(diff) > 500) {
+          // Proportional batch step for huge matrices
+          break;
+        }
+      }
+
+      return obs;
+    }
+
+    function partitionInteger(total, partsProbs) {
+      const k = partsProbs.length;
+      if (k <= 1) return [total];
+      const out = new Array(k).fill(0);
+      let rem = total;
+      let pSum = partsProbs.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < k - 1; i++) {
+        const share = partsProbs[i] / pSum;
+        const noisy = Math.max(0, Math.min(rem, Math.round(rem * share * (0.9 + 0.2 * Math.random()))));
+        out[i] = noisy;
+        rem -= noisy;
+        pSum -= partsProbs[i];
+        if (pSum <= 0) break;
+      }
+      out[k - 1] = rem;
+      return out;
+    }
+
+    function generateExamInstance(config) {
+      const scenario = config.scenarioId === 'random'
+        ? SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)]
+        : SCENARIOS.find(s => s.id === config.scenarioId) || SCENARIOS[0];
+
+      const r = config.randomDim
+        ? (3 + Math.floor(Math.random() * 3))
+        : Math.max(2, Math.min(512, Math.round(Number(config.rows) || 4)));
+      const c = config.randomDim
+        ? (3 + Math.floor(Math.random() * 3))
+        : Math.max(2, Math.min(512, Math.round(Number(config.cols) || 4)));
+
+      const alphaChoices = [0.10, 0.05, 0.01];
+      const alpha = config.alpha === 'random'
+        ? alphaChoices[Math.floor(Math.random() * alphaChoices.length)]
+        : Number(config.alpha);
+
+      const cells = r * c;
+      const minSafeN = Math.max(160, cells * 16);
+      let targetN;
+      if (config.autoN) {
+        if (cells <= 25) {
+          targetN = Math.max(minSafeN, Math.floor(900 + Math.random() * 1900));
+        } else {
+          targetN = Math.floor(cells * (20 + Math.random() * 12));
+        }
+      } else {
+        targetN = Math.max(minSafeN, Math.round(Number(config.sampleSize) || 1200));
+      }
+
+      const targetDependent = config.relationMode === 'dependent'
+        ? true
+        : config.relationMode === 'independent'
+          ? false
+          : (Math.random() < 0.76);
+
+      const rowCats = buildCategoryList(scenario.rows, r, scenario.rowPrefix, true);
+      const colCats = buildCategoryList(scenario.cols, c, scenario.colPrefix, false);
+
+      const maxAttempts = cells > 2500 ? 6 : 80;
+      let bestStats = null;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const obs = sampleFastContingencyTable(r, c, targetN, scenario, targetDependent);
+        const stats = computeTableStats(obs, alpha);
+        bestStats = stats;
+
+        if (stats.minExp < 5.2) continue;
+        if (Math.abs(stats.chi2 - stats.chi2Crit) < 0.4) continue;
+
+        if (targetDependent && stats.significant) {
+          // Check at least one |r_ij| > 2.1
+          let hasSigCell = false;
+          for (let i = 0; i < r && !hasSigCell; i++) {
+            for (let j = 0; j < c; j++) {
+              if (Math.abs(stats.res[i][j]) > 2.1) {
+                hasSigCell = true;
+                break;
+              }
+            }
+          }
+          if (hasSigCell) break;
+        } else if (!targetDependent && !stats.significant) {
+          break;
+        }
+      }
+
+      // Ensure minExp >= 5 even on extreme edge cases by uniform boost if needed
+      if (bestStats.minExp < 5.0) {
+        const factor = Math.ceil(5.5 / Math.max(0.5, bestStats.minExp));
+        for (let i = 0; i < r; i++) {
+          for (let j = 0; j < c; j++) bestStats.obs[i][j] *= factor;
+        }
+        bestStats = computeTableStats(bestStats.obs, alpha);
+      }
+
+      // Question 1: Empirical relative frequency (%)
+      const askRow = Math.random() < 0.65;
+      const q1Index = askRow ? Math.floor(Math.random() * r) : Math.floor(Math.random() * c);
+      const q1Phrase = askRow ? rowCats[q1Index].q1 : colCats[q1Index].q1;
+      const q1Count = askRow ? bestStats.rowSums[q1Index] : bestStats.colSums[q1Index];
+      const q1ExactPct = (q1Count / bestStats.N) * 100;
+
+      // Question 4: Hypothesis decision options
+      const q4Options = [
+        {
+          text: 'Nincs összefüggés, mert a kritikus érték nagyobb, mint a számított.',
+          isCorrect: !bestStats.significant,
+        },
+        {
+          text: 'Összefüggés van, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
+          isCorrect: bestStats.significant,
+        },
+        {
+          text: 'Nincs összefüggés, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
+          isCorrect: false,
+        },
+        {
+          text: 'Összefüggés van, mert a számított khi-négyzet értéke kisebb, mint a kritikus.',
+          isCorrect: false,
+        },
+      ];
+
+      // Question 8 + Top residuals collection (bounded memory/time even at 256x256!)
+      const sigCells = [];
+      const nonSigSample = [];
+      const topResiduals = [];
+
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < c; j++) {
+          const val = bestStats.res[i][j];
+          const absV = Math.abs(val);
+          if (absV > 2.05) {
+            if (sigCells.length < 250) sigCells.push({ i, j, val });
+          } else if (absV < 1.85 && nonSigSample.length < 120) {
+            // Reservoir-ish sampling for non-sig pool
+            if (cells <= 400 || Math.random() < 120 / cells) {
+              nonSigSample.push({ i, j, val });
+            }
+          }
+          if (topResiduals.length < 10) {
+            topResiduals.push({ i, j, val, absV });
+            topResiduals.sort((a, b) => b.absV - a.absV);
+          } else if (absV > topResiduals[9].absV) {
+            topResiduals[9] = { i, j, val, absV };
+            topResiduals.sort((a, b) => b.absV - a.absV);
+          }
+        }
+      }
+
+      const makeStatement = (i, j, dir) =>
+        `${rowCats[i].q8} ${colCats[j].q8} szignifikánsan ${dir}.`;
+
+      const q8Options = [];
+      if (sigCells.length > 0) {
+        const chosen = sigCells[Math.floor(Math.random() * sigCells.length)];
+        const trueDir = chosen.val > 2 ? 'nagyobb' : 'kisebb';
+        const oppDir = chosen.val > 2 ? 'kisebb' : 'nagyobb';
+
+        q8Options.push({
+          text: makeStatement(chosen.i, chosen.j, trueDir),
+          isCorrect: true,
+          detail: `r = ${fmtHu(chosen.val, 2)} (${chosen.val > 2 ? '> +2' : '< −2'}, valóban szignifikánsan ${trueDir})`,
+        });
+        q8Options.push({
+          text: makeStatement(chosen.i, chosen.j, oppDir),
+          isCorrect: false,
+          detail: `r = ${fmtHu(chosen.val, 2)} (ellentétes irány)`,
+        });
+
+        const falseCandidates = [];
+        for (const item of nonSigSample) {
+          if (item.i === chosen.i && item.j === chosen.j) continue;
+          const dir = Math.random() < 0.5 ? 'nagyobb' : 'kisebb';
+          falseCandidates.push({
+            text: makeStatement(item.i, item.j, dir),
+            isCorrect: false,
+            detail: `r = ${fmtHu(item.val, 2)} (|r| ≤ 2, nem szignifikáns)`,
+          });
+        }
+        // Fallback scan if virtually every cell was |r| > 2 in an extreme synthetic case
+        if (falseCandidates.length < 4) {
+          for (let i = 0; i < r && falseCandidates.length < 8; i++) {
+            for (let j = 0; j < c && falseCandidates.length < 8; j++) {
+              if (i === chosen.i && j === chosen.j) continue;
+              const v = bestStats.res[i][j];
+              const wrongDir = v > 0 ? 'kisebb' : 'nagyobb';
+              falseCandidates.push({
+                text: makeStatement(i, j, wrongDir),
+                isCorrect: false,
+                detail: `r = ${fmtHu(v, 2)} (hamis állítás)`,
+              });
+            }
+          }
+        }
+        if (Math.random() < 0.3) {
+          falseCandidates.push({
+            text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
+            isCorrect: false,
+            detail: 'Hamis, mert van |r| > 2 cella.',
+          });
+        }
+        shuffleArray(falseCandidates);
+        const used = new Set(q8Options.map(o => o.text));
+        for (const cand of falseCandidates) {
+          if (!used.has(cand.text)) {
+            q8Options.push(cand);
+            used.add(cand.text);
+          }
+          if (q8Options.length === 4) break;
+        }
+      } else {
+        q8Options.push({
+          text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
+          isCorrect: true,
+          detail: 'Igaz, minden cellában −2 ≤ r ≤ +2.',
+        });
+        shuffleArray(nonSigSample);
+        for (let m = 0; m < 3 && m < nonSigSample.length; m++) {
+          const it = nonSigSample[m];
+          q8Options.push({
+            text: makeStatement(it.i, it.j, Math.random() < 0.5 ? 'nagyobb' : 'kisebb'),
+            isCorrect: false,
+            detail: `r = ${fmtHu(it.val, 2)} (|r| ≤ 2)`,
+          });
+        }
+      }
+      shuffleArray(q8Options);
+
+      // Build CSV with ALWAYS-PRESENT `gyakorisag` column!
+      // When extraVars == 0: exact `rowHeader;colHeader;gyakorisag` format (r * c rows, just like user's example!).
+      // When extraVars > 0 (and table isn't extreme): splits each cell's frequency across the extra variable levels,
+      // keeping `gyakorisag` at the end so Excel PivotTable `Összeg / gyakorisag` reconstructs `obs[i][j]`!
+      let extraCount = Number(config.extraVars) || 0;
+      if (cells > 10000 && extraCount > 0) {
+        // Keep CSV row count reasonable on huge 256x256 tables
+        extraCount = 0;
+      }
+      const chosenDistractors = scenario.distractors.slice(0, extraCount);
+
+      const csvHeaders = [
+        scenario.rowHeader,
+        scenario.colHeader,
+        ...chosenDistractors.map(d => d.name),
+        'gyakorisag',
+      ];
+
+      const csvRows = [];
+      if (extraCount === 0) {
+        for (let i = 0; i < r; i++) {
+          const rLabel = rowCats[i].label;
+          for (let j = 0; j < c; j++) {
+            csvRows.push([rLabel, colCats[j].label, String(bestStats.obs[i][j])]);
+          }
+        }
+      } else {
+        // Recursive cartesian split across distractor levels
+        const splitAcrossDistractors = (totalCnt, distIdx, prefixCols) => {
+          if (distIdx >= chosenDistractors.length) {
+            if (totalCnt > 0) {
+              csvRows.push([...prefixCols, String(totalCnt)]);
+            }
+            return;
+          }
+          const d = chosenDistractors[distIdx];
+          const parts = partitionInteger(totalCnt, d.probs);
+          for (let m = 0; m < d.values.length; m++) {
+            if (parts[m] > 0) {
+              splitAcrossDistractors(parts[m], distIdx + 1, [...prefixCols, d.values[m]]);
+            }
+          }
+        };
+        for (let i = 0; i < r; i++) {
+          for (let j = 0; j < c; j++) {
+            splitAcrossDistractors(bestStats.obs[i][j], 0, [rowCats[i].label, colCats[j].label]);
+          }
+        }
+      }
+
+      const chi2R = round2(bestStats.chi2);
+      const altCramerV = Math.sqrt(chi2R / (bestStats.N * (Math.min(r, c) - 1)));
+      const altCsuprovT = Math.sqrt(chi2R / (bestStats.N * Math.sqrt(bestStats.df)));
+      const altContingencyC = Math.sqrt(chi2R / (chi2R + bestStats.N));
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateSlug = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
+      return {
+        createdAt: now,
+        dateSlug,
+        scenario,
+        rowCats,
+        colCats,
+        stats: bestStats,
+        topResiduals,
+        q1: {
+          askRow,
+          index: q1Index,
+          phrase: q1Phrase,
+          count: q1Count,
+          exactPct: q1ExactPct,
+          rounded: round2(q1ExactPct),
+        },
+        q4Options,
+        q8Options,
+        altRounded: {
+          cramerV: round2(altCramerV),
+          csuprovT: round2(altCsuprovT),
+          contingencyC: round2(altContingencyC),
+        },
+        csvHeaders,
+        csvRows,
+      };
+    }
+
+    // =========================================================================
+    // 5. CSV SERIALIZER (Supports standard compact & padded fixed-width columns)
+    // =========================================================================
+
+    function formatCsvLines(exam, delim, padMode, maxPreviewRows = null) {
+      const headers = exam.csvHeaders;
+      const rows = maxPreviewRows ? exam.csvRows.slice(0, maxPreviewRows) : exam.csvRows;
+
+      const escapeCell = val => {
+        const s = String(val);
+        if (s.includes(delim) || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      if (padMode === 'padded') {
+        const widths = headers.map((h, colIdx) => {
+          let w = String(h).length;
+          for (let i = 0; i < rows.length; i++) {
+            const len = String(rows[i][colIdx]).length;
+            if (len > w) w = len;
+          }
+          return w;
+        });
+        const padRow = arr => arr.map((cell, idx) => {
+          const s = escapeCell(cell);
+          // Right-align last numeric `gyakorisag` column, left-align category columns
+          return idx === arr.length - 1 ? s.padStart(widths[idx], ' ') : s.padEnd(widths[idx], ' ');
+        }).join(` ${delim} `);
+
+        return [padRow(headers), ...rows.map(padRow)];
+      }
+
+      return [
+        headers.map(escapeCell).join(delim),
+        ...rows.map(r => r.map(escapeCell).join(delim)),
+      ];
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING, LARGE-MATRIX PREVIEW, GRADING & EXPORT
+    // =========================================================================
+
+    let currentExam = null;
+    let examCounter = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let lastGradeReport = null;
+    let forceFullMatrixRender = false;
+
+    const MATRIX_PREVIEW_CAP = 16;
+
+    function startOrResetTimer() {
+      timerSeconds = 0;
+      updateTimerDisplay();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('timerDisplay');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    function renderKaTeXIn(el) {
+      if (window.renderMathInElement && el) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+    function readConfigFromUI() {
+      return {
+        scenarioId: customDropdownRegistry.get('scenarioDropdown').getValue(),
+        rows: document.getElementById('rowsInput').value,
+        cols: document.getElementById('colsInput').value,
+        randomDim: document.getElementById('randomDimCheckbox').checked,
+        sampleSize: document.getElementById('sampleSizeInput').value,
+        autoN: document.getElementById('autoNCheckbox').checked,
+        alpha: customDropdownRegistry.get('alphaDropdown').getValue(),
+        extraVars: customDropdownRegistry.get('extraVarsDropdown').getValue(),
+        relationMode: customDropdownRegistry.get('relationModeDropdown').getValue(),
+        delimiter: customDropdownRegistry.get('delimiterDropdown').getValue(),
+        padMode: customDropdownRegistry.get('csvPadDropdown').getValue(),
+      };
+    }
+
+    function updateCsvPreviewUI() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const padMode = customDropdownRegistry.get('csvPadDropdown').getValue();
+      const previewLines = formatCsvLines(currentExam, delim, padMode, 16);
+      const totalDataRows = currentExam.csvRows.length;
+      const moreCount = totalDataRows - 16;
+
+      document.getElementById('csvPreviewMeta').textContent =
+        `${currentExam.csvHeaders.join(delim)} • ${totalDataRows.toLocaleString('hu-HU')} adatsor (Σ gyakorisag = ${currentExam.stats.N.toLocaleString('hu-HU')})`;
+      document.getElementById('csvPreviewPre').textContent =
+        previewLines.join('\n') + (moreCount > 0 ? `\n... (+ további ${moreCount.toLocaleString('hu-HU')} sor a letölthető CSV-ben)` : '');
+    }
+
+    function renderExamToUI(exam) {
+      examCounter++;
+      lastGradeReport = null;
+      forceFullMatrixRender = false;
+
+      const alphaPct = Math.round(exam.stats.alpha * 100);
+      document.getElementById('examBadge').textContent = `Vizsgafeladat #${examCounter}`;
+      document.getElementById('datasetMetaBadge').textContent =
+        `${exam.stats.r}×${exam.stats.c} tábla (df = ${exam.stats.df.toLocaleString('hu-HU')}) • Σ gyakoriság = ${exam.stats.N.toLocaleString('hu-HU')}`;
+
+      document.getElementById('examPromptText').innerHTML =
+        `Vizsgálja meg, hogy van-e összefüggés <strong>${exam.scenario.promptPair}</strong> között ` +
+        `(<span class="font-mono text-sm bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.rowHeader}</span> és ` +
+        `<span class="font-mono text-sm bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.colHeader}</span>, ` +
+        `elemszám a <span class="font-mono text-sm bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">gyakorisag</span> oszlopban). ` +
+        `A szignifikancia szint <strong>${alphaPct}%</strong>. Az eredményeket két tizedes pontossággal a kerekítési szabályok szerint adja meg. ` +
+        `A számok után mértékegységet NE írjon.`;
+
+      document.getElementById('csvFilenameHint').textContent = `adatbazis-${exam.dateSlug}.csv`;
+      document.getElementById('exportDateSlug').textContent = exam.dateSlug;
+
+      updateCsvPreviewUI();
+
+      document.getElementById('q1Label').textContent =
+        `1. Mennyi ${exam.q1.phrase} tapasztalati relatív gyakorisága százalékban?`;
+
+      document.getElementById('q4Label').textContent =
+        `4. A minta alapján ${exam.scenario.decisionPair} között...`;
+      document.getElementById('q4Options').innerHTML = exam.q4Options.map((opt, idx) => `
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 cursor-pointer transition">
+          <input type="radio" name="q4Radio" value="${idx}" class="mt-0.5 accent-zinc-900 dark:accent-zinc-100" />
+          <span class="text-sm text-zinc-800 dark:text-zinc-200 leading-snug">${opt.text}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('q8Options').innerHTML = exam.q8Options.map((opt, idx) => `
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 cursor-pointer transition">
+          <input type="radio" name="q8Radio" value="${idx}" class="mt-0.5 accent-zinc-900 dark:accent-zinc-100" />
+          <span class="text-sm text-zinc-800 dark:text-zinc-200 leading-snug">${opt.text}</span>
+        </label>
+      `).join('');
+
+      ['q1', 'q2', 'q3', 'q5', 'q6', 'q7'].forEach(id => {
+        const inp = document.getElementById(`${id}Input`);
+        inp.value = '';
+        inp.classList.remove('border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/30', 'border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/30');
+        inp.classList.add('border-zinc-300', 'dark:border-zinc-700', 'bg-white', 'dark:bg-zinc-950');
+      });
+      ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(id => {
+        const fb = document.getElementById(`${id}Feedback`);
+        fb.className = 'text-xs font-medium hidden';
+        fb.innerHTML = '';
+      });
+
+      const banner = document.getElementById('scoreBanner');
+      banner.className = 'hidden rounded-2xl p-6 border';
+      banner.innerHTML = '';
+
+      document.getElementById('solutionSection').classList.add('hidden');
+      document.getElementById('toggleSolutionBtn').textContent = 'Megoldókulcs mutatása';
+
+      renderSolutionSection(exam);
+      startOrResetTimer();
+    }
+
+    function buildObservedTableHTML(exam, cap = null) {
+      const { stats, rowCats, colCats, scenario } = exam;
+      const rShow = cap ? Math.min(stats.r, cap) : stats.r;
+      const cShow = cap ? Math.min(stats.c, cap) : stats.c;
+      const clippedR = rShow < stats.r;
+      const clippedC = cShow < stats.c;
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">${scenario.rowLabelShort} \\ ${scenario.colLabelShort}</th>`);
+      for (let j = 0; j < cShow; j++) {
+        parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">${colCats[j].label}</th>`);
+      }
+      if (clippedC) parts.push(`<th class="py-3 px-2 text-center text-zinc-400 dark:text-zinc-500">…</th>`);
+      parts.push(`<th class="py-3 pl-4 text-right text-zinc-900 dark:text-zinc-100 whitespace-nowrap">Végösszeg</th>`);
+      parts.push(`<th class="py-3 pl-3 text-right text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Megoszlás (%)</th>`);
+      parts.push(`</tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (let i = 0; i < rShow; i++) {
+        const relPct = (stats.rowSums[i] / stats.N) * 100;
+        const hl = exam.q1.askRow && exam.q1.index === i;
+        parts.push(`<tr class="${hl ? 'bg-amber-50/70 dark:bg-amber-950/30' : ''}">`);
+        parts.push(`<td class="py-2 pr-4 font-sans font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">${rowCats[i].label}</td>`);
+        for (let j = 0; j < cShow; j++) {
+          parts.push(`<td class="py-2 px-2.5 text-right text-zinc-700 dark:text-zinc-300">${stats.obs[i][j]}</td>`);
+        }
+        if (clippedC) parts.push(`<td class="py-2 px-2 text-center text-zinc-400 dark:text-zinc-500">…</td>`);
+        parts.push(`<td class="py-2 pl-4 text-right font-semibold text-zinc-900 dark:text-zinc-100">${stats.rowSums[i]}</td>`);
+        parts.push(`<td class="py-2 pl-3 text-right text-zinc-500 dark:text-zinc-400">${fmtHu(relPct, 2)}%</td></tr>`);
+      }
+
+      if (clippedR) {
+        parts.push(`<tr><td colspan="${cShow + (clippedC ? 4 : 3)}" class="py-2.5 text-center text-xs text-zinc-400 dark:text-zinc-500 font-sans italic">… további ${stats.r - rShow} sorkategória elrejtve az előnézetben …</td></tr>`);
+      }
+
+      parts.push(`</tbody><tfoot class="border-t-2 border-zinc-200 dark:border-zinc-700 font-mono text-xs"><tr class="font-semibold text-zinc-900 dark:text-zinc-100"><td class="pt-3 pb-1.5 pr-4 font-sans">Végösszeg</td>`);
+      for (let j = 0; j < cShow; j++) {
+        const hl = !exam.q1.askRow && exam.q1.index === j;
+        parts.push(`<td class="pt-3 pb-1.5 px-2.5 text-right ${hl ? 'bg-amber-50/80 dark:bg-amber-950/40 rounded' : ''}">${stats.colSums[j]}</td>`);
+      }
+      if (clippedC) parts.push(`<td class="pt-3 pb-1.5 px-2 text-center text-zinc-400 dark:text-zinc-500">…</td>`);
+      parts.push(`<td class="pt-3 pb-1.5 pl-4 text-right">${stats.N}</td><td class="pt-3 pb-1.5 pl-3 text-right text-zinc-500 dark:text-zinc-400">100,00%</td></tr>`);
+
+      parts.push(`<tr class="text-zinc-500 dark:text-zinc-400"><td class="pb-2 pr-4 font-sans">Oszlop (%)</td>`);
+      for (let j = 0; j < cShow; j++) {
+        parts.push(`<td class="pb-2 px-2.5 text-right">${fmtHu((stats.colSums[j] / stats.N) * 100, 2)}%</td>`);
+      }
+      if (clippedC) parts.push(`<td class="pb-2 px-2 text-center">…</td>`);
+      parts.push(`<td class="pb-2 pl-4 text-right">—</td><td class="pb-2 pl-3 text-right">—</td></tr></tfoot></table>`);
+      return parts.join('');
+    }
+
+    function buildExpectedTableHTML(exam, cap = null) {
+      const { stats, rowCats, colCats, scenario } = exam;
+      const rShow = cap ? Math.min(stats.r, cap) : stats.r;
+      const cShow = cap ? Math.min(stats.c, cap) : stats.c;
+      const clippedR = rShow < stats.r;
+      const clippedC = cShow < stats.c;
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">${scenario.rowLabelShort} \\ ${scenario.colLabelShort}</th>`);
+      for (let j = 0; j < cShow; j++) {
+        parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">${colCats[j].label}</th>`);
+      }
+      if (clippedC) parts.push(`<th class="py-3 px-2 text-center text-zinc-400 dark:text-zinc-500">…</th>`);
+      parts.push(`<th class="py-3 pl-4 text-right text-zinc-900 dark:text-zinc-100">Végösszeg</th></tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (let i = 0; i < rShow; i++) {
+        parts.push(`<tr><td class="py-2 pr-4 font-sans font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">${rowCats[i].label}</td>`);
+        for (let j = 0; j < cShow; j++) {
+          parts.push(`<td class="py-2 px-2.5 text-right text-zinc-700 dark:text-zinc-300">${fmtHu(stats.exp[i][j], 2)}</td>`);
+        }
+        if (clippedC) parts.push(`<td class="py-2 px-2 text-center text-zinc-400 dark:text-zinc-500">…</td>`);
+        parts.push(`<td class="py-2 pl-4 text-right font-semibold text-zinc-900 dark:text-zinc-100">${stats.rowSums[i]}</td></tr>`);
+      }
+      if (clippedR) {
+        parts.push(`<tr><td colspan="${cShow + (clippedC ? 3 : 2)}" class="py-2.5 text-center text-xs text-zinc-400 dark:text-zinc-500 font-sans italic">… további ${stats.r - rShow} sor elrejtve …</td></tr>`);
+      }
+      parts.push(`</tbody></table>`);
+      return parts.join('');
+    }
+
+    function buildResidualsTableHTML(exam, cap = null) {
+      const { stats, rowCats, colCats, scenario } = exam;
+      const rShow = cap ? Math.min(stats.r, cap) : stats.r;
+      const cShow = cap ? Math.min(stats.c, cap) : stats.c;
+      const clippedR = rShow < stats.r;
+      const clippedC = cShow < stats.c;
+
+      const parts = [];
+      parts.push(`<table class="w-full text-sm border-collapse tabular-nums"><thead><tr class="border-b border-zinc-200 dark:border-zinc-700 text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">`);
+      parts.push(`<th class="py-3 pr-4 text-left whitespace-nowrap">${scenario.rowLabelShort} \\ ${scenario.colLabelShort}</th>`);
+      for (let j = 0; j < cShow; j++) {
+        parts.push(`<th class="py-3 px-2.5 text-right whitespace-nowrap">${colCats[j].label}</th>`);
+      }
+      if (clippedC) parts.push(`<th class="py-3 px-2 text-center text-zinc-400 dark:text-zinc-500">…</th>`);
+      parts.push(`</tr></thead><tbody class="divide-y divide-zinc-100 dark:divide-zinc-800 font-mono text-xs">`);
+
+      for (let i = 0; i < rShow; i++) {
+        parts.push(`<tr><td class="py-2 pr-4 font-sans font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">${rowCats[i].label}</td>`);
+        for (let j = 0; j < cShow; j++) {
+          const v = stats.res[i][j];
+          let cls = 'text-zinc-700 dark:text-zinc-300';
+          let arrow = '';
+          if (v > 2) { cls = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-semibold rounded'; arrow = ' ↑'; }
+          else if (v < -2) { cls = 'bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 font-semibold rounded'; arrow = ' ↓'; }
+          parts.push(`<td class="py-2 px-2.5 text-right whitespace-nowrap ${cls}">${fmtHu(v, 3)}${arrow}</td>`);
+        }
+        if (clippedC) parts.push(`<td class="py-2 px-2 text-center text-zinc-400 dark:text-zinc-500">…</td>`);
+        parts.push(`</tr>`);
+      }
+      if (clippedR) {
+        parts.push(`<tr><td colspan="${cShow + (clippedC ? 2 : 1)}" class="py-2.5 text-center text-xs text-zinc-400 dark:text-zinc-500 font-sans italic">… további ${stats.r - rShow} sor elrejtve …</td></tr>`);
+      }
+      parts.push(`</tbody></table>`);
+      return parts.join('');
+    }
+
+    function renderSolutionTables(exam) {
+      const { stats, rowCats, colCats, topResiduals } = exam;
+      const isLarge = stats.r > MATRIX_PREVIEW_CAP || stats.c > MATRIX_PREVIEW_CAP;
+      const cap = (isLarge && !forceFullMatrixRender) ? MATRIX_PREVIEW_CAP : null;
+
+      const noticeBox = document.getElementById('largeMatrixNotice');
+      if (isLarge) {
+        noticeBox.classList.remove('hidden');
+        const totalCells = (stats.r * stats.c).toLocaleString('hu-HU');
+        document.getElementById('largeMatrixTitle').textContent =
+          `Nagy méretű kereszttábla (${stats.r} × ${stats.c} = ${totalCells} cella)`;
+        document.getElementById('largeMatrixDesc').textContent = cap
+          ? `A villámgyors megjelenítéshez a táblázatok első ${Math.min(stats.r, cap)}×${Math.min(stats.c, cap)} sarka látható, alább pedig kigyűjtöttük a legnagyobb abszolút értékű Pearson-maradékokat.`
+          : `Jelenleg a teljes ${stats.r}×${stats.c} mátrix ki van bontva.`;
+
+        const expandBtn = document.getElementById('expandFullTablesBtn');
+        if (stats.r * stats.c > 16384) {
+          // Above 128x128 warn that DOM has >50k cells, cap full render to 80x80 slice for browser safety
+          expandBtn.textContent = forceFullMatrixRender ? 'Vissza a 16×16 előnézetre' : 'Bővített 64×64 részlet megjelenítése';
+        } else {
+          expandBtn.textContent = forceFullMatrixRender ? 'Vissza a 16×16 előnézetre' : `Teljes ${stats.r}×${stats.c} mátrix megjelenítése`;
+        }
+
+        document.getElementById('topResidualsSummary').innerHTML = `
+          <div class="text-xs font-display uppercase tracking-wider text-amber-900 dark:text-amber-200 mb-2">Legnagyobb |rᵢⱼ| Pearson-maradékok a teljes táblában:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+            ${topResiduals.slice(0, 6).map(item => `
+              <div class="bg-white/90 dark:bg-zinc-900/90 border border-amber-200/80 dark:border-amber-800/60 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                <span class="truncate font-sans text-zinc-800 dark:text-zinc-200">${rowCats[item.i].label} × ${colCats[item.j].label}</span>
+                <span class="font-semibold ${item.val > 2 ? 'text-emerald-700 dark:text-emerald-400' : item.val < -2 ? 'text-sky-700 dark:text-sky-400' : 'text-zinc-600 dark:text-zinc-400'}">r = ${fmtHu(item.val, 3)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        noticeBox.classList.add('hidden');
+      }
+
+      const effectiveCap = (isLarge && forceFullMatrixRender && stats.r * stats.c > 16384) ? 64 : cap;
+      document.getElementById('observedTableContainer').innerHTML = buildObservedTableHTML(exam, effectiveCap);
+      document.getElementById('expectedTableContainer').innerHTML = buildExpectedTableHTML(exam, effectiveCap);
+      document.getElementById('residualsTableContainer').innerHTML = buildResidualsTableHTML(exam, effectiveCap);
+    }
+
+    function renderSolutionSection(exam) {
+      const { stats } = exam;
+      const alphaStr = fmtHu(stats.alpha, 2);
+
+      const cards = [
+        { label: '1. Relatív gyakoriság (%)', main: fmtHu(round2(exam.q1.exactPct)), exact: `${exam.q1.count} / ${stats.N} = ${fmtHu(exam.q1.exactPct, 4)}%` },
+        { label: '2. Számított χ²', main: fmtHu(round2(stats.chi2)), exact: `pontos: ${fmtHu(stats.chi2, 4)}` },
+        { label: '3. Kritikus χ²', main: fmtHu(round2(stats.chi2Crit)), exact: `df = ${stats.df}, α = ${alphaStr}` },
+        { label: 'p-érték (jobboldali)', main: stats.pValue < 0.0001 ? '< 0,0001' : fmtHu(stats.pValue, 4), exact: stats.significant ? 'p < α → H₁' : 'p ≥ α → H₀' },
+        { label: 'Szabadságfok (df)', main: String(stats.df), exact: `(${stats.r} − 1) × (${stats.c} − 1)` },
+        { label: '5. Cramér-féle V', main: fmtHu(round2(stats.cramerV)), exact: `pontos: ${fmtHu(stats.cramerV, 4)}` },
+        { label: '6. Csuprov-féle T', main: fmtHu(round2(stats.csuprovT)), exact: `pontos: ${fmtHu(stats.csuprovT, 4)}` },
+        { label: '7. Kontingencia C', main: fmtHu(round2(stats.contingencyC)), exact: `pontos: ${fmtHu(stats.contingencyC, 4)}` },
+      ];
+
+      document.getElementById('metricsSummaryGrid').innerHTML = cards.map(c => `
+        <div class="p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-800/40 space-y-1">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-display">${c.label}</div>
+          <div class="text-xl font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums break-all">${c.main}</div>
+          <div class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">${c.exact}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('formulasBlock').innerHTML = `
+        <div>$$f^*_{ij} = \\frac{f_{i\\cdot} \\cdot f_{\\cdot j}}{N}, \\qquad r_{ij} = \\frac{f_{ij} - f^*_{ij}}{\\sqrt{f^*_{ij}}}$$</div>
+        <div>$$\\chi^2 = \\sum_{i=1}^{r}\\sum_{j=1}^{c} r_{ij}^2, \\qquad \\nu = (r-1)(c-1)$$</div>
+        <div>$$V = \\sqrt{\\frac{\\chi^2}{N \\cdot (\\min(r,c)-1)}}, \\qquad T = \\sqrt{\\frac{\\chi^2}{N \\cdot \\sqrt{(r-1)(c-1)}}}$$</div>
+        <div>$$C = \\sqrt{\\frac{\\chi^2}{\\chi^2 + N}}$$</div>
+      `;
+
+      document.getElementById('expectedCheckNote').textContent =
+        `Képlet: (sorvégösszeg × oszlopvégösszeg) / N. Legkisebb elméleti gyakoriság: ${fmtHu(stats.minExp, 2)} (≥ 5 teljesül).`;
+
+      renderSolutionTables(exam);
+
+      const minDimMinus1 = Math.min(stats.r, stats.c) - 1;
+      document.getElementById('excelGuideList').innerHTML = `
+        <li>Nyisd meg a letöltött CSV-t Excelben, jelöld ki az adatokat, majd: <strong>Beszúrás → Kimutatás (PivotTable)</strong>.</li>
+        <li>Húzd a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.rowHeader}</code> mezőt a <strong>Sorokhoz</strong>, a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.colHeader}</code> mezőt az <strong>Oszlopokhoz</strong>, és a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">gyakorisag</code> mezőt az <strong>Értékekhez (Összeg / SZUM)</strong>!</li>
+        <li><strong>Tapasztalati relatív gyakoriság (%):</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Keresett_végösszeg / ${stats.N}) * 100</code> → <strong>${fmtHu(round2(exam.q1.exactPct))}</strong></li>
+        <li><strong>Elméleti gyakoriság tábla (<span class="font-mono">f*ᵢⱼ</span>):</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= $SorVégösszeg * Oszlop$Végösszeg / $N</code></li>
+        <li><strong>Pearson-féle maradékok (<span class="font-mono">rᵢⱼ</span>):</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tapasztalati - Elméleti) / GYÖK(Elméleti)</code></li>
+        <li><strong>Számított khi-négyzet:</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= NÉGYZETÖSSZEG(Pearson_maradék_tartomány)</code> → <strong>${fmtHu(round2(stats.chi2))}</strong></li>
+        <li><strong>Kritikus khi-négyzet:</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= KHI.ELOSZLÁS.INV.JOBB(${alphaStr}; ${stats.df})</code> (vagy <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">=INVERZ.KHI(${alphaStr}; ${stats.df})</code>) → <strong>${fmtHu(round2(stats.chi2Crit))}</strong></li>
+        <li><strong>Cramér V:</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= GYÖK(Khi2 / (${stats.N} * ${minDimMinus1}))</code> • <strong>Csuprov T:</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= GYÖK(Khi2 / (${stats.N} * GYÖK(${stats.df})))</code> • <strong>Kontingencia C:</strong> <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= GYÖK(Khi2 / (Khi2 + ${stats.N}))</code></li>
+      `;
+
+      renderKaTeXIn(document.getElementById('formulasBlock'));
+    }
+
+    function gradeExam() {
+      if (!currentExam) return;
+      const { stats, altRounded } = currentExam;
+
+      const numericChecks = [
+        { id: 'q1', expected: round2(currentExam.q1.exactPct), alt: null },
+        { id: 'q2', expected: round2(stats.chi2), alt: null },
+        { id: 'q3', expected: round2(stats.chi2Crit), alt: null },
+        { id: 'q5', expected: round2(stats.cramerV), alt: altRounded.cramerV },
+        { id: 'q6', expected: round2(stats.csuprovT), alt: altRounded.csuprovT },
+        { id: 'q7', expected: round2(stats.contingencyC), alt: altRounded.contingencyC },
+      ];
+
+      let correctCount = 0;
+      const details = {};
+
+      numericChecks.forEach(chk => {
+        const inp = document.getElementById(`${chk.id}Input`);
+        const fb = document.getElementById(`${chk.id}Feedback`);
+        const val = parseHuFloat(inp.value);
+        const userRounded = Number.isFinite(val) ? round2(val) : NaN;
+
+        inp.classList.remove(
+          'border-zinc-300', 'dark:border-zinc-700', 'bg-white', 'dark:bg-zinc-950',
+          'border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/30',
+          'border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/30'
+        );
+        fb.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400', 'text-rose-700', 'dark:text-rose-400');
+
+        const exactMatch = Number.isFinite(userRounded) && Math.abs(userRounded - chk.expected) < 1e-9;
+        const altMatch = !exactMatch && chk.alt !== null && Number.isFinite(userRounded) && Math.abs(userRounded - chk.alt) < 1e-9;
+
+        if (exactMatch || altMatch) {
+          correctCount++;
+          inp.classList.add('border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/30');
+          fb.classList.add('text-emerald-700', 'dark:text-emerald-400');
+          fb.textContent = exactMatch
+            ? `✓ Helyes (${fmtHu(chk.expected)})`
+            : `✓ Elfogadva (${fmtHu(userRounded)} – cellahivatkozással: ${fmtHu(chk.expected)})`;
+          details[chk.id] = { ok: true, user: inp.value.trim() || '—', expected: fmtHu(chk.expected) };
+        } else {
+          inp.classList.add('border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/30');
+          fb.classList.add('text-rose-700', 'dark:text-rose-400');
+          fb.textContent = `✗ Helyes érték: ${fmtHu(chk.expected)}`;
+          details[chk.id] = { ok: false, user: inp.value.trim() || '—', expected: fmtHu(chk.expected) };
+        }
+      });
+
+      const q4Sel = document.querySelector('input[name="q4Radio"]:checked');
+      const q4Fb = document.getElementById('q4Feedback');
+      q4Fb.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400', 'text-rose-700', 'dark:text-rose-400');
+      const q4CorrectIdx = currentExam.q4Options.findIndex(o => o.isCorrect);
+      const q4UserIdx = q4Sel ? Number(q4Sel.value) : -1;
+      if (q4UserIdx === q4CorrectIdx) {
+        correctCount++;
+        q4Fb.classList.add('text-emerald-700', 'dark:text-emerald-400');
+        q4Fb.textContent = '✓ Helyes döntés és indoklás!';
+        details.q4 = { ok: true, user: currentExam.q4Options[q4UserIdx].text, expected: currentExam.q4Options[q4CorrectIdx].text };
+      } else {
+        q4Fb.classList.add('text-rose-700', 'dark:text-rose-400');
+        q4Fb.textContent = `✗ Helyes válasz: „${currentExam.q4Options[q4CorrectIdx].text}”`;
+        details.q4 = {
+          ok: false,
+          user: q4UserIdx >= 0 ? currentExam.q4Options[q4UserIdx].text : 'Nem válaszolt',
+          expected: currentExam.q4Options[q4CorrectIdx].text,
+        };
+      }
+
+      const q8Sel = document.querySelector('input[name="q8Radio"]:checked');
+      const q8Fb = document.getElementById('q8Feedback');
+      q8Fb.classList.remove('hidden', 'text-emerald-700', 'dark:text-emerald-400', 'text-rose-700', 'dark:text-rose-400');
+      const q8CorrectIdx = currentExam.q8Options.findIndex(o => o.isCorrect);
+      const q8UserIdx = q8Sel ? Number(q8Sel.value) : -1;
+      if (q8UserIdx === q8CorrectIdx) {
+        correctCount++;
+        q8Fb.classList.add('text-emerald-700', 'dark:text-emerald-400');
+        q8Fb.textContent = `✓ Helyes! (${currentExam.q8Options[q8CorrectIdx].detail})`;
+        details.q8 = { ok: true, user: currentExam.q8Options[q8UserIdx].text, expected: currentExam.q8Options[q8CorrectIdx].text };
+      } else {
+        q8Fb.classList.add('text-rose-700', 'dark:text-rose-400');
+        q8Fb.textContent = `✗ Helyes állítás: „${currentExam.q8Options[q8CorrectIdx].text}” (${currentExam.q8Options[q8CorrectIdx].detail})`;
+        details.q8 = {
+          ok: false,
+          user: q8UserIdx >= 0 ? currentExam.q8Options[q8UserIdx].text : 'Nem válaszolt',
+          expected: currentExam.q8Options[q8CorrectIdx].text,
+        };
+      }
+
+      const pct = Math.round((correctCount / 8) * 100);
+      const banner = document.getElementById('scoreBanner');
+      banner.classList.remove(
+        'hidden',
+        'bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-200',
+        'bg-amber-50/70', 'dark:bg-amber-950/40', 'border-amber-200', 'dark:border-amber-800/70', 'text-amber-900', 'dark:text-amber-200'
+      );
+      banner.classList.add(...(correctCount >= 7
+        ? ['bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800/70', 'text-emerald-900', 'dark:text-emerald-200']
+        : ['bg-amber-50/70', 'dark:bg-amber-950/40', 'border-amber-200', 'dark:border-amber-800/70', 'text-amber-900', 'dark:text-amber-200']));
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="font-display font-semibold text-base">Eredmény: ${correctCount} / 8 pont (${pct}%)</p>
+            <p class="text-xs opacity-80 mt-0.5">Alább megnyílt a teljes kontingenciatábla, az elméleti gyakoriságok és a Pearson-maradékok levezetése.</p>
+          </div>
+          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-current/15">
+            Idő: ${document.getElementById('timerDisplay').textContent}
+          </span>
+        </div>
+      `;
+
+      lastGradeReport = { correctCount, pct, details };
+
+      const sol = document.getElementById('solutionSection');
+      sol.classList.remove('hidden');
+      renderKaTeXIn(document.getElementById('formulasBlock'));
+      document.getElementById('toggleSolutionBtn').textContent = 'Megoldókulcs elrejtése';
+    }
+
+    function downloadCSV() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const padMode = customDropdownRegistry.get('csvPadDropdown').getValue();
+      const lines = formatCsvLines(currentExam, delim, padMode, null);
+      const csvContent = '\uFEFF' + lines.join('\r\n') + '\r\n';
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `adatbazis-${currentExam.dateSlug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyCSVToClipboard() {
+      if (!currentExam) return;
+      const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
+      const padMode = customDropdownRegistry.get('csvPadDropdown').getValue();
+      const text = formatCsvLines(currentExam, delim, padMode, null).join('\n');
+      const btn = document.getElementById('copyCsvBtn');
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Vágólapra másolva';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      } catch (_) {
+        btn.textContent = 'Másolás nem sikerült';
+      }
+    }
+
+    function downloadAnswerHTML() {
+      if (!currentExam) return;
+      const { stats } = currentExam;
+      const alphaPct = Math.round(stats.alpha * 100);
+      const correctQ4 = currentExam.q4Options.find(o => o.isCorrect).text;
+      const correctQ8 = currentExam.q8Options.find(o => o.isCorrect);
+      const exportCap = stats.r * stats.c > 2500 ? 24 : null;
+
+      const qaRows = [
+        { q: `1. Mennyi ${currentExam.q1.phrase} tapasztalati relatív gyakorisága százalékban?`, ans: fmtHu(round2(currentExam.q1.exactPct)), key: 'q1' },
+        { q: '2. A becsült (számított) khi-négyzet értéke:', ans: fmtHu(round2(stats.chi2)), key: 'q2' },
+        { q: '3. Kritikus khi-négyzet értéke:', ans: fmtHu(round2(stats.chi2Crit)), key: 'q3' },
+        { q: `4. A minta alapján ${currentExam.scenario.decisionPair} között...`, ans: correctQ4, key: 'q4' },
+        { q: '5. Cramér-féle V-együttható értéke:', ans: fmtHu(round2(stats.cramerV)), key: 'q5' },
+        { q: '6. Csuprov-féle asszociációs együttható értéke:', ans: fmtHu(round2(stats.csuprovT)), key: 'q6' },
+        { q: '7. Kontingencia együttható értéke:', ans: fmtHu(round2(stats.contingencyC)), key: 'q7' },
+        { q: '8. Melyik állítás igaz? (Pearson-maradékok alapján)', ans: `${correctQ8.text} (${correctQ8.detail})`, key: 'q8' },
+      ];
+
+      const reportHTML = `<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megoldókulcs – answer-${currentExam.dateSlug}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  <\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"><\/script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\\\(', right: '\\\\)', display: false }],
+          throwOnError: false
+        });
+      }
+    });
+  <\/script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 font-sans py-12 px-6">
+  <main class="max-w-4xl mx-auto space-y-10">
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html</span>
+        <span>${stats.r}×${stats.c} tábla • N = ${stats.N} • df = ${stats.df} • α = ${alphaPct}%</span>
+      </div>
+      <h1 class="font-display font-semibold text-2xl text-zinc-900">${currentExam.scenario.title}</h1>
+      <p class="text-sm text-zinc-700 leading-relaxed">
+        Vizsgálja meg, hogy van-e összefüggés <strong>${currentExam.scenario.promptPair}</strong> között.
+        A szignifikancia szint <strong>${alphaPct}%</strong>. Minden eredmény két tizedesjegyre kerekítve szerepel.
+      </p>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-5">
+      <h2 class="font-display font-semibold text-lg">Vizsgakérdések és hivatalos válaszok</h2>
+      <div class="divide-y divide-zinc-100">
+        ${qaRows.map(r => {
+          const u = lastGradeReport && lastGradeReport.details[r.key];
+          const userCol = u
+            ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700' : 'text-rose-700'}">Saját válasz: ${u.user} ${u.ok ? '✓' : '✗'}</div>`
+            : '';
+          return `
+            <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <div class="text-sm text-zinc-700 pr-4">${r.q}${userCol}</div>
+              <div class="font-mono font-semibold text-sm text-zinc-900 shrink-0">${r.ans}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">1. Tapasztalati kontingenciatábla (fᵢⱼ)</h2>
+      ${buildObservedTableHTML(currentExam, exportCap)}
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">2. Elméleti gyakoriságok (f*ᵢⱼ)</h2>
+      ${buildExpectedTableHTML(currentExam, exportCap)}
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+      <h2 class="font-display font-semibold text-lg">3. Pearson-féle maradékok (rᵢⱼ)</h2>
+      ${buildResidualsTableHTML(currentExam, exportCap)}
+    </div>
+
+    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
+      <h2 class="font-display font-semibold text-lg">Képletek</h2>
+      <div class="text-sm text-zinc-700 space-y-2 overflow-x-auto">
+        $$\\chi^2 = \\sum_{i=1}^{r}\\sum_{j=1}^{c} \\frac{(f_{ij}-f^*_{ij})^2}{f^*_{ij}} = ${fmtHu(stats.chi2, 4)}, \\qquad \\chi^2_{\\text{krit}} = ${fmtHu(stats.chi2Crit, 4)}, \\qquad p = ${fmtHu(stats.pValue, 6)}$$
+        $$V = \\sqrt{\\frac{\\chi^2}{N(\\min(r,c)-1)}} = ${fmtHu(stats.cramerV, 4)}, \\qquad T = \\sqrt{\\frac{\\chi^2}{N\\sqrt{(r-1)(c-1)}}} = ${fmtHu(stats.csuprovT, 4)}, \\qquad C = \\sqrt{\\frac{\\chi^2}{\\chi^2+N}} = ${fmtHu(stats.contingencyC, 4)}$$
+      </div>
+    </div>
+  </main>
+</body>
+</html>`;
+
+      const blob = new Blob([reportHTML], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `answer-${currentExam.dateSlug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION & EVENT WIRING
+    // =========================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Mount all Custom Dropdowns
+      new CustomDropdown(
+        'scenarioDropdown',
+        [
+          { value: 'random', label: '🎲 Véletlenszerű téma (Vizsgamód)' },
+          ...SCENARIOS.map(s => ({ value: s.id, label: s.title })),
+        ],
+        'income_saving'
+      );
+
+      new CustomDropdown(
+        'alphaDropdown',
+        [
+          { value: 'random', label: '🎲 Véletlen (10%, 5% vagy 1%)' },
+          { value: '0.10', label: '10% (α = 0,10)' },
+          { value: '0.05', label: '5% (α = 0,05)' },
+          { value: '0.01', label: '1% (α = 0,01)' },
+        ],
+        'random'
+      );
+
+      new CustomDropdown(
+        'extraVarsDropdown',
+        [
+          { value: '0', label: '2 változó + gyakorisag (pl. jovedelem;megtakaritas;gyakorisag)' },
+          { value: '1', label: '+1 extra „zavaró” változó + gyakorisag' },
+          { value: '2', label: '+2 extra „zavaró” változó + gyakorisag' },
+          { value: '3', label: '+3 extra „zavaró” változó + gyakorisag' },
+        ],
+        '0'
+      );
+
+      new CustomDropdown(
+        'relationModeDropdown',
+        [
+          { value: 'exam', label: '🎲 Vizsgamód (~75% összefüggés, ~25% független)' },
+          { value: 'dependent', label: '🔗 Garantált szignifikáns összefüggés (H₁ igaz)' },
+          { value: 'independent', label: '⚖️ Független ismérvek – nincs összefüggés (H₀ igaz)' },
+        ],
+        'exam'
+      );
+
+      new CustomDropdown(
+        'delimiterDropdown',
+        [
+          { value: ';', label: 'Pontosvessző ( ; ) – Magyar Excelhez' },
+          { value: ',', label: 'Vessző ( , ) – Nemzetközi CSV' },
+          { value: '\t', label: 'Tabulátor ( TSV )' },
+        ],
+        ';',
+        () => updateCsvPreviewUI()
+      );
+
+      new CustomDropdown(
+        'csvPadDropdown',
+        [
+          { value: 'compact', label: 'Kompakt CSV (pl. Alacsony;Bankbetét;133)' },
+          { value: 'padded', label: 'Fix szélességre igazított oszlopok (szóközökkel)' },
+        ],
+        'compact',
+        () => updateCsvPreviewUI()
+      );
+
+      // Dimension preset buttons & random checkbox
+      const rowsInput = document.getElementById('rowsInput');
+      const colsInput = document.getElementById('colsInput');
+      const randomDimCb = document.getElementById('randomDimCheckbox');
+      const presetBtns = document.querySelectorAll('.dim-preset');
+
+      const highlightPreset = () => {
+        const cur = randomDimCb.checked ? '' : `${rowsInput.value}x${colsInput.value}`;
+        presetBtns.forEach(btn => {
+          const active = btn.getAttribute('data-dim') === cur;
+          if (btn.getAttribute('data-dim') === '256x256') {
+            btn.className = active
+              ? 'dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-amber-900 dark:border-amber-500 bg-amber-900 dark:bg-amber-600 text-white font-medium transition'
+              : 'dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 hover:border-amber-600 text-amber-900 dark:text-amber-200 font-medium transition';
+          } else {
+            btn.className = active
+              ? 'dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 transition'
+              : 'dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition';
+          }
+        });
+      };
+
+      const syncDimInputs = () => {
+        rowsInput.disabled = randomDimCb.checked;
+        colsInput.disabled = randomDimCb.checked;
+        rowsInput.classList.toggle('opacity-50', randomDimCb.checked);
+        colsInput.classList.toggle('opacity-50', randomDimCb.checked);
+        highlightPreset();
+      };
+      randomDimCb.addEventListener('change', syncDimInputs);
+      rowsInput.addEventListener('input', highlightPreset);
+      colsInput.addEventListener('input', highlightPreset);
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [rStr, cStr] = btn.getAttribute('data-dim').split('x');
+          randomDimCb.checked = false;
+          rowsInput.value = rStr;
+          colsInput.value = cStr;
+          syncDimInputs();
+        });
+      });
+      syncDimInputs();
+
+      // Auto N checkbox
+      const autoNCb = document.getElementById('autoNCheckbox');
+      const nInput = document.getElementById('sampleSizeInput');
+      const syncNState = () => {
+        nInput.disabled = autoNCb.checked;
+        nInput.classList.toggle('opacity-50', autoNCb.checked);
+      };
+      autoNCb.addEventListener('change', syncNState);
+      syncNState();
+
+      const triggerGenerate = () => {
+        currentExam = generateExamInstance(readConfigFromUI());
+        renderExamToUI(currentExam);
+      };
+
+      document.getElementById('quickGenerateBtn').addEventListener('click', triggerGenerate);
+      document.getElementById('applyGenerateBtn').addEventListener('click', () => {
+        triggerGenerate();
+        document.getElementById('examSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('resetTimerBtn').addEventListener('click', startOrResetTimer);
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('stat_zh_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+      window.addEventListener('storage', e => {
+        if (e.key === 'stat_zh_theme') {
+          document.documentElement.classList.toggle('dark', e.newValue === 'dark');
+        }
+      });
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
+      document.getElementById('copyCsvBtn').addEventListener('click', copyCSVToClipboard);
+
+      document.getElementById('toggleCsvPreviewBtn').addEventListener('click', () => {
+        const box = document.getElementById('csvPreviewBox');
+        box.classList.toggle('hidden');
+      });
+
+      document.getElementById('expandFullTablesBtn').addEventListener('click', () => {
+        if (!currentExam) return;
+        forceFullMatrixRender = !forceFullMatrixRender;
+        renderSolutionTables(currentExam);
+      });
+
+      document.getElementById('checkAnswersBtn').addEventListener('click', gradeExam);
+
+      document.getElementById('toggleSolutionBtn').addEventListener('click', () => {
+        const sol = document.getElementById('solutionSection');
+        const hidden = sol.classList.toggle('hidden');
+        document.getElementById('toggleSolutionBtn').textContent = hidden
+          ? 'Megoldókulcs mutatása'
+          : 'Megoldókulcs elrejtése';
+        if (!hidden) {
+          renderKaTeXIn(document.getElementById('formulasBlock'));
+          sol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      window.addEventListener('load', () => {
+        renderKaTeXIn(document.getElementById('formulasBlock'));
+      });
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', downloadAnswerHTML);
+      document.getElementById('exportHtmlBtn2').addEventListener('click', downloadAnswerHTML);
+
+      // Generate initial dataset immediately
+      triggerGenerate();
+    });
+  </script>
+</body>
+</html>
