@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="hu">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor</title>
-  <meta name="description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és CSV adatbázis-generátor: lánc-, bázis- és tervviszonyszámok, mértani átlag és összehasonlító számítások javítókulccsal." />
+  <meta name="description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor és CSV adatbázis-generátor: lánc-, bázis- és tervviszonyszámok, mértani átlag és összehasonlító számítások javítókulccsal." />
   <link rel="canonical" href="https://vnorman1.github.io/stat1/lanc-bazis-terv.html" />
   <link rel="icon" type="image/png" href="./favicon-vpct.png" />
   <link rel="apple-touch-icon" href="./favicon-vpct.png" />
@@ -14,7 +16,8 @@
   <meta property="og:locale" content="hu_HU" />
   <meta property="og:site_name" content="Statisztika I. — ZH Vizsgaszimulátor" />
   <meta property="og:title" content="Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor" />
-  <meta property="og:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
+  <meta property="og:description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
   <meta property="og:url" content="https://vnorman1.github.io/stat1/lanc-bazis-terv.html" />
   <meta property="og:image" content="https://vnorman1.github.io/stat1/og-image.png" />
   <meta property="og:image:type" content="image/png" />
@@ -22,13 +25,16 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Viszonyszámok (Lánc • Bázis • Terv) Vizsgaszimulátor & CSV-generátor" />
-  <meta name="twitter:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
+  <meta name="twitter:description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor: lánc-, bázis- és tervviszonyszámok Excel CSV adatbázissal és javítókulccsal." />
   <meta name="twitter:image" content="https://vnorman1.github.io/stat1/og-image.png" />
 
   <!-- Grotesk & Monospace Fonts (full Hungarian latin-ext support) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Early Dark Mode Init (prevents flash across page navigation) -->
   <script>
@@ -39,7 +45,7 @@
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 
@@ -71,89 +77,117 @@
       color: #18181b;
       -webkit-font-smoothing: antialiased;
     }
+
     html.dark body {
       background-color: #09090b;
       color: #f4f4f5;
     }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+
     input[type="text"]:focus,
     input[type="number"]:focus {
       outline: none;
       border-color: #18181b;
       box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
     }
+
     html.dark input[type="text"]:focus,
     html.dark input[type="number"]:focus {
       border-color: #e4e4e7;
       box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.12);
     }
-    details > summary {
+
+    details>summary {
       list-style: none;
     }
-    details > summary::-webkit-details-marker {
+
+    details>summary::-webkit-details-marker {
       display: none;
     }
+
     .thin-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     .thin-scroll::-webkit-scrollbar-track {
       background: transparent;
     }
+
     .thin-scroll::-webkit-scrollbar-thumb {
       background: #d4d4d8;
       border-radius: 9999px;
     }
+
     .thin-scroll::-webkit-scrollbar-thumb:hover {
       background: #a1a1aa;
     }
+
     html.dark .thin-scroll::-webkit-scrollbar-thumb {
       background: #3f3f46;
     }
+
     html.dark .thin-scroll::-webkit-scrollbar-thumb:hover {
       background: #52525b;
     }
   </style>
 </head>
-<body class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
+
+<body
+  class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
 
   <!-- Minimalist Top Header -->
-  <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
+  <header
+    class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
     <div class="max-w-4xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight">
+      <div class="flex items-center gap-3 min-w-0">
+        <span
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight shrink-0">
           V%
         </span>
-        <div>
+        <div class="min-w-0">
           <h1 class="font-display font-semibold text-lg tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
             Lánc • Bázis • Terv Vizsgaszimulátor
           </h1>
           <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Dinamikus CSV-generátor • Kötelező régió/időszak szűrés • Viszonyszámok &amp; mértani közép
+            Dinamikus CSV-generátor • Kötelező szűrés • Viszonyszámok &amp; mértani közép
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <div id="timerBox" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="timerBox"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="timerDisplay">00:00</span>
-          <button id="resetTimerBtn" type="button" title="Óra nullázása" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
+          <button id="resetTimerBtn" type="button" title="Óra nullázása"
+            class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
         </div>
 
+        <button id="shareModalBtn" type="button" title="Feladat megosztása és Seed" aria-label="Feladat megosztása és Seed" aria-expanded="false" aria-controls="shareModalOverlay"
+          class="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4m0 0L8 6m4-4v13" />
+          </svg>
+          <span id="shareActiveDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-zinc-950"></span>
+        </button>
+
         <button id="themeToggleBtn" type="button" title="Téma váltása (világos / sötét)" aria-label="Sötét mód váltása"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition shrink-0">
           <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
           </svg>
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
         </button>
 
-        <button id="quickGenerateBtn" type="button" class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+        <button id="quickGenerateBtn" type="button"
+          class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition whitespace-nowrap">
           Új feladat generálása
         </button>
       </div>
@@ -165,16 +199,19 @@
     <!-- Compact Generator Configuration Panel -->
     <section class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl">
       <details id="configDetails">
-        <summary class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
+        <summary
+          class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
           <div>
             <h2 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
               Feladat és CSV adatbázis beállítása
             </h2>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Válassz témát, kérdésszámot (5 kérdéses éles Moodle ZH vagy teljes 7–9 kérdéses gyakorló) és szűrési módot.
+              Válassz témát, kérdésszámot (5 kérdéses éles Moodle ZH vagy teljes 7–9 kérdéses gyakorló) és szűrési
+              módot.
             </p>
           </div>
-          <span class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
+          <span
+            class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
             Beállítások ▾
           </span>
         </summary>
@@ -224,11 +261,15 @@
 
           </div>
 
-          <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
+          <div
+            class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-              Minden generált feladathoz <strong>kötelező szűrés</strong> tartozik (pl. egy adott régió), így Excel Kimutatásban a <span class="font-mono text-zinc-800 dark:text-zinc-200">Szűrők</span> mezőt mindig használni kell!
+              Minden generált feladathoz <strong>kötelező szűrés</strong> tartozik (pl. egy adott régió), így Excel
+              Kimutatásban a <span class="font-mono text-zinc-800 dark:text-zinc-200">Szűrők</span> mezőt mindig
+              használni kell!
             </p>
-            <button id="applyGenerateBtn" type="button" class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
+            <button id="applyGenerateBtn" type="button"
+              class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
               Beállítások alkalmazása és generálás
             </button>
           </div>
@@ -237,16 +278,23 @@
     </section>
 
     <!-- Exam Simulation Sheet (Moodle-inspired, matching chi2 index.html) -->
-    <section id="examSection" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
+    <section id="examSection"
+      class="scroll-mt-24 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
 
       <!-- Exam Prompt Header -->
       <div class="space-y-5 pb-8 border-b border-zinc-100 dark:border-zinc-800">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="examBadge" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="examBadge"
+              class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-transparent px-3 py-1 rounded-full">
               Vizsgafeladat #1
             </span>
-            <span id="filterHighlightBadge" class="inline-flex items-center gap-1.5 text-xs font-mono text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 px-3 py-1 rounded-full">
+            <button id="examSeedBadge" type="button" title="Seed kód megnyitása / másolása"
+              class="inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 px-2.5 py-1 rounded-full transition">
+              <span>#—</span>
+            </button>
+            <span id="filterHighlightBadge"
+              class="inline-flex items-center gap-1.5 text-xs font-mono text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 px-3 py-1 rounded-full">
               Szűrés: —
             </span>
           </div>
@@ -255,13 +303,19 @@
           </span>
         </div>
 
-        <p id="examPromptText" class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
+        <p id="examPromptText"
+          class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
           <!-- Populated dynamically -->
         </p>
 
-        <div class="rounded-xl bg-zinc-50/90 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+        <div
+          class="rounded-xl bg-zinc-50/90 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 px-4 py-3 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
           <span>
-            <strong class="text-zinc-800 dark:text-zinc-200">Formátum-emlékeztető (3. előadás):</strong> az egynemű viszonyszámok kifejezési formája <strong>százalékos (%)</strong>, de a <span class="font-mono text-zinc-800 dark:text-zinc-200">%</span> jelet NE írd be (pl. <span class="font-mono text-zinc-800 dark:text-zinc-200">122,17%</span> helyett <span class="font-mono font-semibold text-zinc-900 dark:text-zinc-100">122,17</span>).
+            <strong class="text-zinc-800 dark:text-zinc-200">Formátum-emlékeztető (3. előadás):</strong> az egynemű
+            viszonyszámok kifejezési formája <strong>százalékos (%)</strong>, de a <span
+              class="font-mono text-zinc-800 dark:text-zinc-200">%</span> jelet NE írd be (pl. <span
+              class="font-mono text-zinc-800 dark:text-zinc-200">122,17%</span> helyett <span
+              class="font-mono font-semibold text-zinc-900 dark:text-zinc-100">122,17</span>).
           </span>
         </div>
 
@@ -291,7 +345,8 @@
 
         <!-- Collapsible Live CSV Preview Box -->
         <div id="csvPreviewBox" class="hidden pt-2">
-          <div class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
+          <div
+            class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
             <div class="flex items-center justify-between text-[11px] text-zinc-400 pb-2 mb-2 border-b border-zinc-800">
               <span id="csvPreviewMeta">CSV minta</span>
               <span>UTF-8 BOM</span>
@@ -308,7 +363,8 @@
         </div>
 
         <!-- Action Bar -->
-        <div class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+        <div
+          class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <button id="checkAnswersBtn" type="button"
               class="font-display font-medium text-sm px-6 py-3 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
@@ -333,11 +389,13 @@
     </section>
 
     <!-- Full Step-by-Step Solution & Pivot Tables Section -->
-    <section id="solutionSection" class="hidden space-y-10">
+    <section id="solutionSection" class="hidden scroll-mt-24 space-y-10">
 
       <!-- Summary Metrics Card -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
-        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
+        <div
+          class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
           <div>
             <h2 class="font-display font-semibold text-xl text-zinc-900 dark:text-zinc-100 tracking-tight">
               Részletes megoldókulcs és Kimutatás-levezetés
@@ -354,16 +412,20 @@
 
         <div id="metricsSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
 
-        <div class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
+        <div
+          class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
           <h3 class="font-display font-semibold text-sm text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
             Alkalmazott képletek (3–4. előadás: Viszonyszámok és Mértani közép)
           </h3>
-          <div id="formulasBlock" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto"></div>
+          <div id="formulasBlock"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto">
+          </div>
         </div>
       </div>
 
       <!-- Table 1: Annual Time Series Pivot (Bázis, Lánc, Mértani közép, Tervfeladat, Tervteljesítés) -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 id="timeTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
@@ -374,7 +436,8 @@
             </p>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
               Sárga kiemelés: kérdésben szereplő év
             </span>
           </div>
@@ -383,7 +446,8 @@
       </div>
 
       <!-- Table 2: Item Breakdown Pivot (Megoszlási, Koordinációs, Súlyozott átlagár) -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div>
           <h3 id="itemTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
             2. Kategóriák szerinti Kimutatás – Megoszlási és Koordinációs viszonyszámok
@@ -396,50 +460,157 @@
       </div>
 
       <!-- Table 3: Regional / Unit Comparison Control Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div>
           <h3 id="unitTableTitle" class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
             3. Területi / Egység szerinti kontrolltábla (Szűrés ellenőrzése)
           </h3>
           <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Ha véletlenül elfelejtettél szűrni az Excel Kimutatásban, a „Végösszeg (szűretlen)” sor mutatja, milyen számot kaptál volna.
+            Ha véletlenül elfelejtettél szűrni az Excel Kimutatásban, a „Végösszeg (szűretlen)” sor mutatja, milyen
+            számot kaptál volna.
           </p>
         </div>
         <div id="unitControlTableContainer"></div>
       </div>
 
       <!-- Excel Cheat Sheet -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
         <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
           Magyar Excel lépésről lépésre puska ehhez a feladathoz
         </h3>
-        <ol id="excelGuideList" class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
+        <ol id="excelGuideList"
+          class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
       </div>
 
     </section>
 
     <footer class="pt-4 pb-36 text-center text-xs text-zinc-400 dark:text-zinc-500">
-      Statisztika I. • Viszonyszámok (Lánc • Bázis • Terv • Megoszlási • Koordinációs) gyakorló • GitHub Pages kompatibilis
+      Statisztika I. • Viszonyszámok (Lánc • Bázis • Terv • Megoszlási • Koordinációs) gyakorló • GitHub Pages
+      kompatibilis
     </footer>
 
   </main>
+
+  <!-- Seed & Share Modal -->
+  <div id="shareModalOverlay" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle"
+    class="hidden fixed inset-0 z-[60] bg-zinc-950/35 dark:bg-black/60 backdrop-blur-[2px] flex items-start justify-center pt-16 sm:pt-24 px-4 pb-6 overflow-y-auto">
+    <div id="shareModalPanel"
+      class="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl shadow-zinc-900/15 dark:shadow-black/60 overflow-hidden transition-all duration-150 opacity-0 -translate-y-2">
+      <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-mono text-[11px] font-semibold shrink-0">V%</span>
+          <div class="min-w-0">
+            <h2 id="shareModalTitle" class="font-display font-semibold text-sm text-zinc-900 dark:text-zinc-100 leading-tight truncate">
+              Feladat megosztása &amp; Seed
+            </h2>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              Ugyanazzal a kóddal mindenki azonos CSV-t és kérdéseket kap.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="shareModalStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+            Véletlen
+          </span>
+          <button id="closeShareModalBtn" type="button" aria-label="Bezárás"
+            class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div id="shareUnappliedBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 space-y-2">
+          <p>A beállításokban módosítottál, ami még nincs alkalmazva erre a feladatra (és a linkre).</p>
+          <button id="applyPendingConfigBtn" type="button"
+            class="inline-flex items-center gap-1.5 font-display font-medium px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition">
+            Beállítások alkalmazása és link frissítése
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <label for="shareCodeDisplay" class="text-[11px] font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Aktuális feladat kódja
+            </label>
+            <span id="shareConfigSummary" class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 truncate max-w-[210px] sm:max-w-[230px]">
+              Alapértelmezett beállítások
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="shareCodeDisplay" type="text" readonly value="—"
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2 font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 select-all focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400" />
+            <button id="copySeedCodeBtn" type="button"
+              class="shrink-0 font-display text-xs font-medium px-3.5 py-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 transition">
+              Kód másolása
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="shareLinkDisplay" type="text" readonly value="—"
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/70 px-3 py-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 select-all focus:outline-none" />
+            <button id="copyShareLinkBtn" type="button"
+              class="shrink-0 font-mono text-xs px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              Link másolása
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-zinc-100 dark:border-zinc-800"></div>
+
+        <form id="seedLoadForm" class="space-y-2.5">
+          <label for="seedLoadInput" class="block text-[11px] font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Seed vagy megosztott link betöltése
+          </label>
+          <div class="flex items-center gap-2">
+            <input id="seedLoadInput" type="text" autocomplete="off" spellcheck="false"
+              placeholder="pl. VBT-K7M2P9 vagy teljes link..."
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2 font-mono text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400" />
+            <button type="submit"
+              class="shrink-0 font-display text-xs font-medium px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition">
+              Betöltés
+            </button>
+          </div>
+          <div id="seedModalFeedback" class="hidden rounded-xl px-3 py-2 text-xs"></div>
+        </form>
+      </div>
+
+      <div class="px-5 py-3 bg-zinc-50/80 dark:bg-zinc-950/60 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+          Oldalfrissítésnél seed nélkül új random feladat indul.
+        </span>
+        <button id="modalRandomGenerateBtn" type="button"
+          class="shrink-0 font-display text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+          Új véletlen
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating Tool Switcher (GitHub Pages multi-tool navigation) -->
   <nav aria-label="Feladattípus választó"
     class="fixed bottom-5 right-5 z-50 flex flex-col items-stretch gap-1 p-1.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 shadow-lg shadow-zinc-900/10 dark:shadow-black/40">
     <a href="./index.html"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">χ²</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">χ²</span>
       <span>Khi-négyzet</span>
     </a>
     <a href="./lanc-bazis-terv.html" aria-current="page"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[10px] font-semibold">V%</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[10px] font-semibold">V%</span>
       <span>Lánc • Bázis • Terv</span>
     </a>
     <a href="./leiro.html"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
       <span>Leíró statisztika</span>
     </a>
   </nav>
@@ -456,7 +627,7 @@
         this.container = document.getElementById(containerId);
         this.options = options;
         this.value = initialValue ?? (options[0] ? options[0].value : '');
-        this.onChange = onChange || (() => {});
+        this.onChange = onChange || (() => { });
         this.isOpen = false;
         this.render();
         customDropdownRegistry.set(containerId, this);
@@ -489,7 +660,7 @@
             </svg>
           </button>
           <div data-dd-menu
-            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-50 max-h-64 overflow-y-auto thin-scroll">
+            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-30 max-h-64 overflow-y-auto thin-scroll">
             ${this.options.map(opt => `
               <button type="button" data-dd-opt="${opt.value}"
                 class="w-full flex items-center justify-between gap-3 px-4 py-2 text-left text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800/80">
@@ -573,8 +744,602 @@
 
     document.addEventListener('click', closeAllCustomDropdowns);
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeAllCustomDropdowns();
+      if (e.key === 'Escape') {
+        closeAllCustomDropdowns();
+        if (typeof closeShareModal === 'function') closeShareModal();
+      }
     });
+
+    // =========================================================================
+    // 1B. DETERMINISTIC SEED ENGINE, CONFIG ENCODER & SHARE MODAL HELPERS
+    // =========================================================================
+
+    const PAGE_SEED_PREFIX = 'VBT';
+    const SEED_PAGES = {
+      CHI: { file: 'index.html', label: 'Khi-négyzet (χ²)' },
+      VBT: { file: 'lanc-bazis-terv.html', label: 'Lánc • Bázis • Terv (V%)' },
+      LEI: { file: 'leiro.html', label: 'Leíró statisztika (x̄)' },
+    };
+    const SEED_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    let activeRng = Math.random;
+    function rng() {
+      return activeRng();
+    }
+
+    function xmur3(str) {
+      let h = 1779033703 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return function () {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return (h ^= h >>> 16) >>> 0;
+      };
+    }
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createSeededRng(seedStr) {
+      const seedFn = xmur3(seedStr);
+      return mulberry32(seedFn());
+    }
+
+    function generateRandomSeedCore(len = 6) {
+      let out = '';
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(len);
+        crypto.getRandomValues(buf);
+        for (let i = 0; i < len; i++) {
+          out += SEED_ALPHABET[buf[i] % SEED_ALPHABET.length];
+        }
+        return out;
+      }
+      for (let i = 0; i < len; i++) {
+        out += SEED_ALPHABET[Math.floor(Math.random() * SEED_ALPHABET.length)];
+      }
+      return out;
+    }
+
+    const DEFAULT_SEED_CONFIG = {
+      scenarioId: 'food_retail',
+      questionMode: 'zh5',
+      filterMode: 'unit',
+      yearSpan: 'classic_2000_2010',
+      delimiter: ';',
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeSeedConfig(cfg) {
+      const base = { ...DEFAULT_SEED_CONFIG, ...(cfg || {}) };
+      const validScenario = base.scenarioId === 'random' || (typeof SCENARIOS !== 'undefined' && SCENARIOS.some(s => s.id === base.scenarioId));
+      const scenarioId = validScenario ? base.scenarioId : DEFAULT_SEED_CONFIG.scenarioId;
+      const questionMode = ['zh5', 'full7', 'master9'].includes(base.questionMode) ? base.questionMode : DEFAULT_SEED_CONFIG.questionMode;
+      const filterMode = ['unit', 'unit_years', 'random'].includes(base.filterMode) ? base.filterMode : DEFAULT_SEED_CONFIG.filterMode;
+      const yearSpan = ['classic_2000_2010', 'modern_2015_2025', 'compact_8', 'random'].includes(base.yearSpan)
+        ? base.yearSpan
+        : DEFAULT_SEED_CONFIG.yearSpan;
+      const delimiter = [';', ',', '\t'].includes(base.delimiter) ? base.delimiter : DEFAULT_SEED_CONFIG.delimiter;
+      return {
+        scenarioId,
+        questionMode,
+        filterMode,
+        yearSpan,
+        delimiter,
+      };
+    }
+
+    function encodeShareCode(seedCore, config) {
+      const cfg = normalizeSeedConfig(config);
+      const tokens = [];
+
+      if (cfg.scenarioId === 'random') {
+        tokens.push('SR');
+      } else if (typeof SCENARIOS !== 'undefined') {
+        const sIdx = SCENARIOS.findIndex(s => s.id === cfg.scenarioId);
+        if (sIdx > 0) tokens.push(`S${sIdx}`);
+      }
+
+      if (cfg.questionMode === 'full7') tokens.push('Q7');
+      else if (cfg.questionMode === 'master9') tokens.push('Q9');
+
+      if (cfg.filterMode === 'unit_years') tokens.push('FY');
+      else if (cfg.filterMode === 'random') tokens.push('FR');
+
+      if (cfg.yearSpan === 'modern_2015_2025') tokens.push('YM');
+      else if (cfg.yearSpan === 'compact_8') tokens.push('Y8');
+      else if (cfg.yearSpan === 'random') tokens.push('YR');
+
+      if (cfg.delimiter === ',') tokens.push('DC');
+      else if (cfg.delimiter === '\t') tokens.push('DT');
+
+      return tokens.length > 0
+        ? `${PAGE_SEED_PREFIX}-${seedCore}.${tokens.join('-')}`
+        : `${PAGE_SEED_PREFIX}-${seedCore}`;
+    }
+
+    function describeConfigSummary(config) {
+      const cfg = normalizeSeedConfig(config);
+      const parts = [];
+      if (cfg.questionMode === 'full7') parts.push('7 kérdés');
+      else if (cfg.questionMode === 'master9') parts.push('9 kérdés');
+      if (cfg.filterMode === 'unit_years') parts.push('régió+év');
+      else if (cfg.filterMode === 'random') parts.push('szűrés: random');
+      if (cfg.yearSpan === 'modern_2015_2025') parts.push('2015–2025');
+      else if (cfg.yearSpan === 'compact_8') parts.push('2016–2023');
+      else if (cfg.yearSpan === 'random') parts.push('évek: random');
+      if (cfg.scenarioId === 'random') {
+        parts.push('téma: random');
+      } else if (cfg.scenarioId !== DEFAULT_SEED_CONFIG.scenarioId && typeof SCENARIOS !== 'undefined') {
+        const sc = SCENARIOS.find(s => s.id === cfg.scenarioId);
+        const label = sc ? sc.title.split('(')[0].trim() : cfg.scenarioId;
+        parts.push(label);
+      }
+      if (cfg.delimiter === ',') parts.push('CSV: vessző');
+      else if (cfg.delimiter === '\t') parts.push('CSV: TSV');
+      return parts.length > 0 ? parts.join(' • ') : 'Alapértelmezett beállítások';
+    }
+
+    function sanitizeSeedCore(raw) {
+      return String(raw || '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[–—−]/g, '-')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^A-Z0-9_-]/g, '')
+        .replace(/^[-_]+|[-_]+$/g, '')
+        .slice(0, 32);
+    }
+
+    function normalizeSeedTextNoise(raw) {
+      return String(raw || '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[–—−]/g, '-')
+        .trim();
+    }
+
+    function detectPageFromUrlPath(pathname) {
+      const p = String(pathname || '').toLowerCase();
+      if (/\/lanc-bazis-terv(?:\.html)?\/?$/.test(p)) return 'VBT';
+      if (/\/leiro(?:\.html)?\/?$/.test(p)) return 'LEI';
+      if (/\/index(?:\.html)?\/?$/.test(p) || /^\/(?:stat1\/?)?$/.test(p)) return 'CHI';
+      return null;
+    }
+
+    function getSeedParamCaseInsensitive(params) {
+      if (!params) return null;
+      for (const [k, v] of params.entries()) {
+        if (k.toLowerCase() === 'seed') return v;
+      }
+      for (const [k, v] of params.entries()) {
+        if (k.toLowerCase() === 's') return v;
+      }
+      return null;
+    }
+
+    function getUrlSeedParam() {
+      if (typeof window === 'undefined' || !window.location) return null;
+      const fromSearch = getSeedParamCaseInsensitive(new URLSearchParams(window.location.search || ''));
+      if (fromSearch !== null && fromSearch.trim() !== '') return fromSearch;
+      const rawHash = String(window.location.hash || '').replace(/^#/, '');
+      if (/^(?:seed|s)=/i.test(rawHash) || /(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+        const fromHash = getSeedParamCaseInsensitive(new URLSearchParams(rawHash));
+        if (fromHash !== null && fromHash.trim() !== '') return fromHash;
+      }
+      return null;
+    }
+
+    function parseSeedInput(rawInput, fallbackConfig) {
+      const cleanedRaw = normalizeSeedTextNoise(rawInput);
+      const cleaned = cleanedRaw.replace(/^[\s"'`(\[]+|[\s"'`)\]]+$/g, '').trim();
+      if (!cleaned) {
+        return { ok: false, error: 'Adj meg egy seed kódot vagy megosztott linket.' };
+      }
+
+      let candidate = cleaned;
+      let urlPagePrefix = null;
+
+      const isSeedPrefixedCandidate = /^#?(?:CHI|VBT|LEI)\s*-/i.test(cleaned);
+      const isProtocolUrl = /^(?:https?|file):\/\//i.test(cleaned);
+      const isRelOrQueryUrl = /^(?:\/|\.\/|\.\.\/)/.test(cleaned) || /[?&#](?:seed|s)=/i.test(cleaned) || /^(?:seed|s)=/i.test(cleaned);
+      const isProtocolLessDomainUrl = !isSeedPrefixedCandidate && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/|\?|#)/i.test(cleaned);
+      const looksLikeUrl = isProtocolUrl || isRelOrQueryUrl || isProtocolLessDomainUrl;
+
+      if (looksLikeUrl) {
+        try {
+          const baseHref = (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol))
+            ? window.location.href
+            : 'https://vnorman1.github.io/stat1/lanc-bazis-terv.html';
+          let urlStr = cleaned;
+          if (/^(?:seed|s)=/i.test(cleaned)) {
+            urlStr = `${baseHref.split(/[?#]/)[0]}?${cleaned}`;
+          } else if (cleaned.startsWith('?') || cleaned.startsWith('#')) {
+            urlStr = `${baseHref.split(/[?#]/)[0]}${cleaned}`;
+          } else if (isProtocolLessDomainUrl && !isProtocolUrl) {
+            urlStr = `https://${cleaned}`;
+          }
+          const u = new URL(urlStr, baseHref);
+          urlPagePrefix = detectPageFromUrlPath(u.pathname);
+          let extracted = getSeedParamCaseInsensitive(u.searchParams);
+          if (!extracted && u.hash) {
+            extracted = getSeedParamCaseInsensitive(new URLSearchParams(u.hash.replace(/^#/, '')));
+          }
+          if (!extracted || !extracted.trim()) {
+            return { ok: false, error: 'A beillesztett link nem tartalmaz ?seed=... kódot.' };
+          }
+          candidate = normalizeSeedTextNoise(extracted).replace(/^[\s"'`(\[#]+|[\s"'`)\]]+$/g, '');
+        } catch (_) {
+          return { ok: false, error: 'Érvénytelen link formátum.' };
+        }
+      } else {
+        candidate = candidate.replace(/^#+/, '').trim();
+      }
+
+      const prefixMatch = candidate.match(/^\s*(CHI|VBT|LEI)\s*-\s*(.*)$/i);
+      if (prefixMatch) {
+        const prefix = prefixMatch[1].toUpperCase();
+        const rest = prefixMatch[2].trim();
+        const dotIdx = rest.indexOf('.');
+        const rawCore = dotIdx === -1 ? rest : rest.slice(0, dotIdx);
+        const cfgStr = dotIdx === -1 ? '' : rest.slice(dotIdx + 1);
+        const seedCore = sanitizeSeedCore(rawCore);
+
+        if (!seedCore) {
+          return { ok: false, error: 'Hiányzó vagy érvénytelen seed azonosító a kód előtagja után.' };
+        }
+
+        if (prefix !== PAGE_SEED_PREFIX) {
+          const targetPage = SEED_PAGES[prefix];
+          const normalizedCross = cfgStr.trim().length > 0
+            ? `${prefix}-${seedCore}.${cfgStr.trim().toUpperCase().replace(/\s+/g, '')}`
+            : `${prefix}-${seedCore}`;
+          return {
+            ok: false,
+            crossPage: targetPage,
+            crossCode: normalizedCross,
+            targetHref: `./${targetPage.file}?seed=${encodeURIComponent(normalizedCross)}`,
+          };
+        }
+
+        const parsedCfg = { ...DEFAULT_SEED_CONFIG };
+        let hadInvalidTokens = false;
+
+        if (cfgStr.trim().length > 0) {
+          const tokens = cfgStr.trim().split(/-(?=[A-Za-z])/).map(t => t.trim().toUpperCase()).filter(Boolean);
+          for (const tok of tokens) {
+            if (tok === 'SR') parsedCfg.scenarioId = 'random';
+            else if (/^S\d+$/.test(tok)) {
+              const idx = Number(tok.slice(1));
+              if (typeof SCENARIOS !== 'undefined' && idx >= 0 && idx < SCENARIOS.length) {
+                parsedCfg.scenarioId = SCENARIOS[idx].id;
+              } else hadInvalidTokens = true;
+            }
+            else if (tok === 'Q5') parsedCfg.questionMode = 'zh5';
+            else if (tok === 'Q7') parsedCfg.questionMode = 'full7';
+            else if (tok === 'Q9') parsedCfg.questionMode = 'master9';
+            else if (tok === 'FU') parsedCfg.filterMode = 'unit';
+            else if (tok === 'FY') parsedCfg.filterMode = 'unit_years';
+            else if (tok === 'FR') parsedCfg.filterMode = 'random';
+            else if (tok === 'YC') parsedCfg.yearSpan = 'classic_2000_2010';
+            else if (tok === 'YM') parsedCfg.yearSpan = 'modern_2015_2025';
+            else if (tok === 'Y8') parsedCfg.yearSpan = 'compact_8';
+            else if (tok === 'YR') parsedCfg.yearSpan = 'random';
+            else if (tok === 'DS') parsedCfg.delimiter = ';';
+            else if (tok === 'DC') parsedCfg.delimiter = ',';
+            else if (tok === 'DT') parsedCfg.delimiter = '\t';
+            else hadInvalidTokens = true;
+          }
+        }
+
+        return {
+          ok: true,
+          seedCore,
+          config: normalizeSeedConfig(parsedCfg),
+          hadInvalidTokens,
+        };
+      }
+
+      if (urlPagePrefix && urlPagePrefix !== PAGE_SEED_PREFIX) {
+        const targetPage = SEED_PAGES[urlPagePrefix];
+        const bareSanitized = sanitizeSeedCore(candidate);
+        if (!bareSanitized) {
+          return { ok: false, error: 'A megosztott link nem tartalmaz érvényes seed kódot.' };
+        }
+        return {
+          ok: false,
+          crossPage: targetPage,
+          crossCode: bareSanitized,
+          targetHref: `./${targetPage.file}?seed=${encodeURIComponent(bareSanitized)}`,
+        };
+      }
+
+      const seedCore = sanitizeSeedCore(candidate);
+      if (!seedCore) {
+        return { ok: false, error: 'Érvénytelen seed kód. Használj betűket vagy számokat (pl. VBT-K7M2P9).' };
+      }
+
+      const effectiveFallback = looksLikeUrl ? DEFAULT_SEED_CONFIG : (fallbackConfig || DEFAULT_SEED_CONFIG);
+      return {
+        ok: true,
+        seedCore,
+        config: normalizeSeedConfig(effectiveFallback),
+        hadInvalidTokens: false,
+      };
+    }
+
+    function buildShareUrl(shareCode) {
+      if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+        try {
+          const u = new URL(window.location.href);
+          u.hash = '';
+          u.search = '';
+          u.searchParams.set('seed', shareCode);
+          return u.toString();
+        } catch (_) {}
+      }
+      const canonical = typeof document !== 'undefined'
+        ? document.querySelector('link[rel="canonical"]')
+        : null;
+      const base = (canonical && canonical.href)
+        ? canonical.href.split(/[?#]/)[0]
+        : `https://vnorman1.github.io/stat1/${SEED_PAGES[PAGE_SEED_PREFIX].file}`;
+      return `${base}?seed=${encodeURIComponent(shareCode)}`;
+    }
+
+    function syncUrlSeedParam(shareCodeOrNull) {
+      if (typeof window === 'undefined' || !window.location || !/^https?:$/i.test(window.location.protocol)) {
+        return;
+      }
+      try {
+        const u = new URL(window.location.href);
+        let changed = false;
+        if (shareCodeOrNull) {
+          if (u.searchParams.get('seed') !== shareCodeOrNull) {
+            u.searchParams.set('seed', shareCodeOrNull);
+            changed = true;
+          }
+          const rawHash = u.hash.replace(/^#/, '');
+          if (/(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+            u.hash = '';
+            changed = true;
+          }
+        } else {
+          for (const k of [...u.searchParams.keys()]) {
+            if (k.toLowerCase() === 'seed' || k.toLowerCase() === 's') {
+              u.searchParams.delete(k);
+              changed = true;
+            }
+          }
+          const rawHash = u.hash.replace(/^#/, '');
+          if (/(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+            u.hash = '';
+            changed = true;
+          }
+        }
+        if (changed) window.history.replaceState(null, '', u.toString());
+      } catch (_) {}
+    }
+
+    async function copyTextToClipboard(text) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (prevFocus && typeof prevFocus.focus === 'function') {
+          prevFocus.focus({ preventScroll: true });
+        }
+        return Boolean(ok);
+      } catch (_) {
+        if (prevFocus && typeof prevFocus.focus === 'function') {
+          prevFocus.focus({ preventScroll: true });
+        }
+        return false;
+      }
+    }
+
+    function flashCopyButton(btn, successText = '✓ Másolva') {
+      if (!btn) return;
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.textContent;
+      }
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.textContent = successText;
+      btn._copyTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.origText;
+        btn._copyTimer = null;
+      }, 1700);
+    }
+
+    function setSeedModalFeedback(type, message, extraLink = null) {
+      const box = document.getElementById('seedModalFeedback');
+      if (!box) return;
+      if (!type || !message) {
+        box.className = 'hidden rounded-xl px-3 py-2 text-xs';
+        box.textContent = '';
+        return;
+      }
+      const styles = {
+        error: 'rounded-xl px-3 py-2.5 text-xs bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 space-y-2',
+        warn: 'rounded-xl px-3 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 space-y-2',
+        success: 'rounded-xl px-3 py-2.5 text-xs bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 space-y-2',
+      };
+      box.className = styles[type] || styles.warn;
+      box.textContent = '';
+      const msgP = document.createElement('p');
+      msgP.textContent = message;
+      box.appendChild(msgP);
+      if (extraLink && extraLink.href && extraLink.label) {
+        const a = document.createElement('a');
+        a.href = extraLink.href;
+        a.textContent = extraLink.label;
+        a.className = 'inline-flex items-center gap-1.5 font-display font-medium px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition';
+        box.appendChild(a);
+      }
+    }
+
+    function hasUnappliedConfigChanges() {
+      if (!currentExam || !currentExam.config || typeof readConfigFromUI !== 'function') return false;
+      return encodeShareCode('CHK', readConfigFromUI()) !== encodeShareCode('CHK', currentExam.config);
+    }
+
+    function hasUserEnteredAnswers() {
+      const form = document.getElementById('examForm');
+      if (!form) return false;
+      const inputs = form.querySelectorAll('input');
+      for (const inp of inputs) {
+        if (inp.type === 'radio' || inp.type === 'checkbox') {
+          if (inp.checked) return true;
+        } else if (String(inp.value || '').trim() !== '') {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function syncExportConfigToCurrentExam() {
+      if (!currentExam || typeof readConfigFromUI !== 'function') return;
+      const uiCfg = normalizeSeedConfig(readConfigFromUI());
+      currentExam.config = {
+        ...currentExam.config,
+        delimiter: uiCfg.delimiter,
+      };
+      currentExam.shareCode = encodeShareCode(currentExam.seedCore, currentExam.config);
+      currentExam.configSummary = describeConfigSummary(currentExam.config);
+      updateSeedUI(currentExam);
+      if (currentExam.isSharedSeed) {
+        syncUrlSeedParam(currentExam.shareCode);
+      }
+    }
+
+    function updateShareUnappliedBanner() {
+      const banner = document.getElementById('shareUnappliedBanner');
+      if (!banner) return;
+      banner.classList.toggle('hidden', !hasUnappliedConfigChanges());
+    }
+
+    function updateSeedUI(exam) {
+      if (!exam) return;
+      const badge = document.getElementById('examSeedBadge');
+      const dot = document.getElementById('shareActiveDot');
+      const codeInput = document.getElementById('shareCodeDisplay');
+      const linkInput = document.getElementById('shareLinkDisplay');
+      const statusBadge = document.getElementById('shareModalStatusBadge');
+      const cfgSummary = document.getElementById('shareConfigSummary');
+
+      if (badge) {
+        badge.innerHTML = '';
+        const txt = document.createElement('span');
+        txt.className = 'truncate';
+        txt.textContent = `#${exam.shareCode}`;
+        badge.appendChild(txt);
+        badge.title = `${exam.shareCode} — ${exam.configSummary || 'Alapértelmezett beállítások'}`;
+        badge.className = exam.isSharedSeed
+          ? 'inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 hover:border-emerald-400 dark:hover:border-emerald-600 px-2.5 py-1 rounded-full transition'
+          : 'inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 px-2.5 py-1 rounded-full transition';
+      }
+      if (dot) dot.classList.toggle('hidden', !exam.isSharedSeed);
+      if (codeInput) codeInput.value = exam.shareCode;
+      if (linkInput) linkInput.value = buildShareUrl(exam.shareCode);
+      if (cfgSummary) {
+        const sumText = exam.configSummary || 'Alapértelmezett beállítások';
+        cfgSummary.textContent = sumText;
+        cfgSummary.title = sumText;
+      }
+      if (statusBadge) {
+        statusBadge.textContent = exam.isSharedSeed ? 'Megosztott seed' : 'Véletlen';
+        statusBadge.className = exam.isSharedSeed
+          ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+          : 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+      }
+      updateShareUnappliedBanner();
+    }
+
+    let lastFocusedBeforeModal = null;
+
+    function openShareModal(keepFeedback = false) {
+      closeAllCustomDropdowns();
+      const overlay = document.getElementById('shareModalOverlay');
+      const panel = document.getElementById('shareModalPanel');
+      const btn = document.getElementById('shareModalBtn');
+      if (!overlay || !panel) return;
+      lastFocusedBeforeModal = document.activeElement;
+
+      if (!keepFeedback) setSeedModalFeedback(null, '');
+
+      if (currentExam && hasUnappliedConfigChanges()) {
+        if (!hasUserEnteredAnswers() && typeof applyCurrentConfigPreservingSeed === 'function') {
+          applyCurrentConfigPreservingSeed();
+          if (!keepFeedback) {
+            setSeedModalFeedback('success', 'A módosított beállítások frissültek a feladatban és a linkben.');
+          }
+        }
+      }
+
+      if (currentExam) updateSeedUI(currentExam);
+      overlay.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        panel.classList.remove('opacity-0', '-translate-y-2');
+        panel.classList.add('opacity-100', 'translate-y-0');
+      });
+      const copyBtn = document.getElementById('copySeedCodeBtn');
+      if (copyBtn) copyBtn.focus({ preventScroll: true });
+    }
+
+    function closeShareModal() {
+      const overlay = document.getElementById('shareModalOverlay');
+      const panel = document.getElementById('shareModalPanel');
+      const btn = document.getElementById('shareModalBtn');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (panel) {
+        panel.classList.add('opacity-0', '-translate-y-2');
+        panel.classList.remove('opacity-100', 'translate-y-0');
+      }
+      overlay.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+        lastFocusedBeforeModal.focus({ preventScroll: true });
+      }
+      lastFocusedBeforeModal = null;
+    }
 
     // =========================================================================
     // 2. NUMBER FORMATTING & PRECISION HELPERS
@@ -595,18 +1360,21 @@
 
     function parseHuFloat(raw) {
       if (typeof raw !== 'string') return NaN;
-      const cleaned = raw.trim().replace(/\s+/g, '').replace('%', '').replace(',', '.');
+      let cleaned = raw.trim().replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\s\u00A0\u202F]+/g, '').replace('%', '');
       if (cleaned === '') return NaN;
+      if (cleaned.includes(',')) {
+        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      }
       const num = Number(cleaned);
       return Number.isFinite(num) ? num : NaN;
     }
 
     function randBetween(min, max) {
-      return min + Math.random() * (max - min);
+      return min + rng() * (max - min);
     }
 
     function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+      return arr[Math.floor(rng() * arr.length)];
     }
 
     // =========================================================================
@@ -768,7 +1536,7 @@
         return Array.from({ length: 8 }, (_, i) => start + i);
       }
       // Random 8..12 years
-      const len = 8 + Math.floor(Math.random() * 5);
+      const len = 8 + Math.floor(rng() * 5);
       const startChoices = [2000, 2005, 2010, 2012, 2014, 2015];
       const start = pickRandom(startChoices);
       return Array.from({ length: len }, (_, i) => start + i);
@@ -849,7 +1617,17 @@
       };
     }
 
-    function generateExamInstance(config) {
+    function generateExamInstance(config, seedMeta = {}) {
+      const normalizedCfg = normalizeSeedConfig(config);
+      const seedCore = (seedMeta && seedMeta.seedCore) ? seedMeta.seedCore : generateRandomSeedCore();
+      const shareCode = encodeShareCode(seedCore, normalizedCfg);
+      const isSharedSeed = Boolean(seedMeta && seedMeta.isSharedSeed);
+      const configSummary = describeConfigSummary(normalizedCfg);
+
+      const prevRng = activeRng;
+      activeRng = createSeededRng(`${PAGE_SEED_PREFIX}::${seedCore}`);
+      try {
+      config = normalizedCfg;
       const scenario = config.scenarioId === 'random'
         ? pickRandom(SCENARIOS)
         : SCENARIOS.find(s => s.id === config.scenarioId) || SCENARIOS[0];
@@ -918,20 +1696,20 @@
       }
 
       // Mandatory Filter selection
-      const targetUnitIdx = Math.floor(Math.random() * units.length);
+      const targetUnitIdx = Math.floor(rng() * units.length);
       const targetUnit = units[targetUnitIdx];
 
       let useSubYears = false;
       if (config.filterMode === 'unit_years') {
         useSubYears = true;
       } else if (config.filterMode === 'random') {
-        useSubYears = Math.random() < 0.35;
+        useSubYears = rng() < 0.35;
       }
 
       let activeYears = allYears;
       if (useSubYears && allYears.length >= 8) {
-        const startOffset = 1 + Math.floor(Math.random() * 2); // e.g. 2001 or 2002
-        const endOffset = 1 + Math.floor(Math.random() * 2);   // e.g. 2008 or 2009
+        const startOffset = 1 + Math.floor(rng() * 2); // e.g. 2001 or 2002
+        const endOffset = 1 + Math.floor(rng() * 2);   // e.g. 2008 or 2009
         activeYears = allYears.slice(startOffset, allYears.length - endOffset);
       }
       const activeYearSet = new Set(activeYears);
@@ -961,8 +1739,8 @@
       // Pick years & items for questions
       const m = activeYears.length;
       // Base year index: one of the early years (0, 1, or 2), target year index: one of the later years (m-3 .. m-1)
-      const baseYIdx = Math.floor(Math.random() * Math.min(3, m - 3));
-      const targetYIdx = Math.max(baseYIdx + 2, m - 1 - Math.floor(Math.random() * Math.min(3, m - 3)));
+      const baseYIdx = Math.floor(rng() * Math.min(3, m - 3));
+      const targetYIdx = Math.max(baseYIdx + 2, m - 1 - Math.floor(rng() * Math.min(3, m - 3)));
       const baseYear = activeYears[baseYIdx];
       const targetYear = activeYears[targetYIdx];
 
@@ -981,11 +1759,11 @@
       const chainYear = activeYears[chainYIdx];
 
       // Plan ratio year index (classic ZH uses last year e.g. 2010 ~70% of the time, or another year >= 1)
-      const planYIdx = Math.random() < 0.68 ? (m - 1) : (2 + Math.floor(Math.random() * (m - 2)));
+      const planYIdx = rng() < 0.68 ? (m - 1) : (2 + Math.floor(rng() * (m - 2)));
       const planYear = activeYears[planYIdx];
 
       // Megoszlási item: pick any item
-      const shareItemIdx = Math.floor(Math.random() * items.length);
+      const shareItemIdx = Math.floor(rng() * items.length);
       const shareItem = items[shareItemIdx];
 
       // Koordinációs pair: pick two distinct items (numIdx, coordBaseIdx)
@@ -994,7 +1772,7 @@
       const coordBaseIdx = pickRandom(items.map((_, i) => i).filter(i => i !== coordNumIdx));
       const coordNumItem = items[coordNumIdx];
       const coordBaseItem = items[coordBaseIdx];
-      const mentionBaseFirst = Math.random() < 0.5;
+      const mentionBaseFirst = rng() < 0.5;
       const firstMentioned = mentionBaseFirst ? coordBaseItem : coordNumItem;
       const secondMentioned = mentionBaseFirst ? coordNumItem : coordBaseItem;
 
@@ -1212,8 +1990,8 @@
       let questions = [];
       if (config.questionMode === 'zh5') {
         // Authentic 5-question Moodle ZH layout (matches uploaded screenshot + Q138/Q144/Q154)
-        const q1Pick = Math.random() < 0.68 ? qBasis : qChain;
-        const q5Pick = Math.random() < 0.75 ? qVtf : qVtt;
+        const q1Pick = rng() < 0.68 ? qBasis : qChain;
+        const q5Pick = rng() < 0.75 ? qVtf : qVtt;
         questions = [q1Pick, qGeom, qShare, qCoord, q5Pick];
       } else if (config.questionMode === 'master9') {
         questions = [qBasis, qChain, qGeom, qShare, qCoord, qVtf, qVtt, qWeightedPrice, qTerritorial];
@@ -1229,6 +2007,11 @@
       return {
         createdAt: now,
         dateSlug,
+        seedCore,
+        shareCode,
+        isSharedSeed,
+        config: normalizedCfg,
+        configSummary,
         scenario,
         allYears,
         activeYears,
@@ -1260,6 +2043,9 @@
         csvHeaders: scenario.headers,
         csvRows,
       };
+      } finally {
+        activeRng = prevRng;
+      }
     }
 
     // =========================================================================
@@ -1333,6 +2119,16 @@
       };
     }
 
+    function applyConfigToUI(config) {
+      const cfg = normalizeSeedConfig(config);
+      customDropdownRegistry.get('scenarioDropdown')?.setValue(cfg.scenarioId, true);
+      customDropdownRegistry.get('questionModeDropdown')?.setValue(cfg.questionMode, true);
+      customDropdownRegistry.get('filterModeDropdown')?.setValue(cfg.filterMode, true);
+      customDropdownRegistry.get('yearSpanDropdown')?.setValue(cfg.yearSpan, true);
+      customDropdownRegistry.get('delimiterDropdown')?.setValue(cfg.delimiter, true);
+      updateCsvPreviewUI();
+    }
+
     function updateCsvPreviewUI() {
       if (!currentExam) return;
       const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
@@ -1351,6 +2147,7 @@
       lastGradeReport = null;
 
       document.getElementById('examBadge').textContent = `Vizsgafeladat #${examCounter}`;
+      updateSeedUI(exam);
 
       const filterBadgeText = exam.useSubYears
         ? `Szűrés: ${exam.scenario.unitCol} = ${exam.targetUnit.label} • Év: ${exam.activeYears[0]}–${exam.activeYears[exam.activeYears.length - 1]}`
@@ -1574,13 +2371,18 @@
       const firstY = exam.activeYears[0];
       const lastY = exam.activeYears[exam.activeYears.length - 1];
 
+      const extraPriceGuide = exam.config && exam.config.questionMode === 'master9'
+        ? `<li><strong>Bővített mód (8–9. kérdés):</strong> Súlyozott átlagárhoz a nyers CSV-be vegyél fel árbevétel segédoszlopot (<code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">=${exam.scenario.actualCol}*${exam.scenario.priceCol}</code>), szűrj a tételre (${exam.priceItem.lower}), és oszd el az Árbevétel-összeget a mennyiséggel! Területi viszonyszámhoz távolítsd el a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.unitCol}</code> szűrőt, tedd a Sorokhoz, és számolj <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">(${exam.targetUnit.label} / ${exam.compUnit.label}) * 100</code> arányt!</li>`
+        : '';
+
       document.getElementById('excelGuideList').innerHTML = `
         <li>Nyisd meg a letöltött CSV-t Excelben, jelöld ki az adattáblát, majd: <strong>Beszúrás → Kimutatás (PivotTable)</strong>.</li>
-        <li><strong>1. Kimutatás (Éves idősor + Terv):</strong> Húzd a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.unitCol}</code> mezőt a <strong>Szűrők</strong> közé és állítsd <strong>${exam.targetUnit.label}</strong> értékre${exam.useSubYears ? ` (és az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code> szűrőben csak <strong>${firstY}–${lastY}</strong> legyen bepipálva)` : ''}! A <strong>Sorokhoz</strong> kerüljön az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code>, az <strong>Értékekhez (Összeg)</strong> pedig a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> és a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.planCol}</code>.</li>
+        <li><strong>1. Kimutatás (Éves idősor + Terv):</strong> Húzd a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.unitCol}</code> mezőt a <strong>Szűrők</strong> közé és állítsd <strong>${exam.targetUnit.label}</strong> értékre${exam.useSubYears ? ` (és az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code> szűrőben csak <strong>${firstY}–${lastY}</strong> legyen bepipálva)` : ''}! A <strong>Sorokhoz</strong> kerüljön az <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">Év</code>, az <strong>Értékekhez (Összeg)</strong> pedig a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> és a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.planCol}</code>.</li>
         <li><strong>Bázis és Láncviszonyszám (%):</strong> Bázis (${exam.targetYear}/${exam.baseYear}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.targetYear} / $Tény_${exam.baseYear}) * 100</code> → <strong>${fmtHu(round2((exam.agg.yearSeries[exam.targetYIdx].actual / exam.agg.yearSeries[exam.baseYIdx].actual) * 100))}</strong>. Lánc (${exam.chainYear}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.chainYear} / Tény_${exam.chainYear - 1}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.chainYIdx].chainPct))}</strong>.</li>
-        <li><strong>Forgalom változási ütemének éves átlaga (<span class="font-mono">V̄_L</span>):</strong> Számold ki minden évre (az első év kivételével, összesen ${exam.agg.nIntervals} db) az együtthatós láncviszonyszámot (<code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= Aktuális / Előző</code>), majd: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= MÉRTANI.KÖZÉP(Lánc_tartomány) * 100</code>, VAGY közvetlenül az első és utolsó évből: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= HATVÁNY(Tény_${lastY} / Tény_${firstY}; 1/${exam.agg.nIntervals}) * 100</code> → <strong>${fmtHu(round2(exam.agg.geomMeanPct))}</strong>.</li>
+        <li><strong>${exam.scenario.metricPossessive.charAt(0).toUpperCase() + exam.scenario.metricPossessive.slice(1)} változási ütemének éves átlaga (<span class="font-mono">V̄_L</span>):</strong> Számold ki minden évre (az első év kivételével, összesen ${exam.agg.nIntervals} db) az együtthatós láncviszonyszámot (<code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= Aktuális / Előző</code>), majd: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= MÉRTANI.KÖZÉP(Lánc_tartomány) * 100</code>, VAGY közvetlenül az első és utolsó évből: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= HATVÁNY(Tény_${lastY} / Tény_${firstY}; 1/${exam.agg.nIntervals}) * 100</code> → <strong>${fmtHu(round2(exam.agg.geomMeanPct))}</strong>.</li>
         <li><strong>Tervfeladat (<span class="font-mono">V_tf</span>) és Tervteljesítési (<span class="font-mono">V_tt</span>) viszonyszám (${exam.planYear}):</strong> Tervfeladat: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Terv_${exam.planYear} / Tény_${exam.planYear - 1}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.planYIdx].vtfPct))}</strong>. Tervteljesítés: <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tény_${exam.planYear} / Terv_${exam.planYear}) * 100</code> → <strong>${fmtHu(round2(exam.agg.yearSeries[exam.planYIdx].vttPct))}</strong>.</li>
-        <li><strong>2. Kimutatás (Megoszlási &amp; Koordinációs):</strong> Készíts második Kimutatást ugyanazzal a <strong>${exam.targetUnit.label}</strong> szűréssel, ahol a <strong>Sorokhoz</strong> a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.itemCol}</code>, az <strong>Értékekhez</strong> a <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> kerül. Megoszlási (${exam.shareItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tétel / $Végösszeg) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.shareItemIdx].sharePct))}</strong>. Koordinációs (${exam.coordNumItem.lower} / ${exam.coordBaseItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (${exam.coordNumItem.label} / ${exam.coordBaseItem.label}) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.coordNumIdx].coordPct))}</strong>.</li>
+        <li><strong>2. Kimutatás (Megoszlási &amp; Koordinációs):</strong> Készíts második Kimutatást ugyanazzal a <strong>${exam.targetUnit.label}</strong> szűréssel${exam.useSubYears ? ` (és a <strong>${firstY}–${lastY}</strong> év-szűréssel)` : ''}, ahol a <strong>Sorokhoz</strong> a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.itemCol}</code>, az <strong>Értékekhez</strong> a(z) <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">${exam.scenario.actualCol}</code> kerül. Megoszlási (${exam.shareItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (Tétel / $Végösszeg) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.shareItemIdx].sharePct))}</strong>. Koordinációs (${exam.coordNumItem.lower} / ${exam.coordBaseItem.lower}): <code class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">= (${exam.coordNumItem.label} / ${exam.coordBaseItem.label}) * 100</code> → <strong>${fmtHu(round2(exam.agg.itemSeries[exam.coordNumIdx].coordPct))}</strong>.</li>
+        ${extraPriceGuide}
       `;
 
       renderKaTeXIn(document.getElementById('formulasBlock'));
@@ -1654,7 +2456,7 @@
             <p class="font-display font-semibold text-base">Eredmény: ${correctCount} / ${totalQ} pont (${pct}%)</p>
             <p class="text-xs opacity-80 mt-0.5">Alább megnyílt a szűrt éves idősor Kimutatás, a kategóriák szerinti megoszlási/koordinációs tábla és a levezetés.</p>
           </div>
-          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-current/15">
+          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-zinc-300 dark:border-zinc-700">
             Idő: ${document.getElementById('timerDisplay').textContent}
           </span>
         </div>
@@ -1681,7 +2483,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function copyCSVToClipboard() {
@@ -1689,24 +2491,22 @@
       const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
       const text = formatCsvLines(currentExam, delim, null).join('\n');
       const btn = document.getElementById('copyCsvBtn');
-      try {
-        await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = '✓ Vágólapra másolva';
-        setTimeout(() => { btn.textContent = orig; }, 1800);
-      } catch (_) {
-        btn.textContent = 'Másolás nem sikerült';
-      }
+      const ok = await copyTextToClipboard(text);
+      flashCopyButton(btn, ok ? '✓ Vágólapra másolva' : 'Másolás nem sikerült');
     }
 
     function downloadAnswerHTML() {
       if (!currentExam) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const yearClause = currentExam.useSubYears
+        ? ` a <strong>${currentExam.activeYears[0]} és ${currentExam.activeYears[currentExam.activeYears.length - 1]} közötti</strong> időszakban`
+        : '';
       const filterDesc = currentExam.useSubYears
         ? `${currentExam.scenario.unitCol} = ${currentExam.targetUnit.label} (${currentExam.activeYears[0]}–${currentExam.activeYears[currentExam.activeYears.length - 1]})`
         : `${currentExam.scenario.unitCol} = ${currentExam.targetUnit.label}`;
 
       const reportHTML = `<!DOCTYPE html>
-<html lang="hu">
+<html lang="hu"${isDark ? ' class="dark"' : ''}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1717,6 +2517,7 @@
   <script src="https://cdn.tailwindcss.com"><\/script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -1742,48 +2543,48 @@
     });
   <\/script>
 </head>
-<body class="bg-zinc-50 text-zinc-900 font-sans py-12 px-6">
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans py-12 px-6">
   <main class="max-w-4xl mx-auto space-y-10">
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
-        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html</span>
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400 dark:text-zinc-500">
+        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html • Seed: ${currentExam.shareCode}</span>
         <span>Szűrés: ${filterDesc}</span>
       </div>
-      <h1 class="font-display font-semibold text-2xl text-zinc-900">${currentExam.scenario.title}</h1>
-      <p class="text-sm text-zinc-700 leading-relaxed">
-        Számítsa ki <strong>${currentExam.targetUnit.promptPhrase}</strong> mutatószámait. Minden eredmény két tizedesjegyre kerekítve szerepel.
+      <h1 class="font-display font-semibold text-2xl text-zinc-900 dark:text-zinc-100">${currentExam.scenario.title}</h1>
+      <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+        Számítsa ki <strong>${currentExam.targetUnit.promptPhrase}</strong> mutatószámait${yearClause}. Minden eredmény két tizedesjegyre kerekítve szerepel.
       </p>
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-5">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
       <h2 class="font-display font-semibold text-lg">Vizsgakérdések és hivatalos válaszok</h2>
-      <div class="divide-y divide-zinc-100">
+      <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
         ${currentExam.questions.map((q, idx) => {
-          const u = lastGradeReport && lastGradeReport.details[idx];
-          const userCol = u
-            ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700' : 'text-rose-700'}">Saját válasz: ${u.user} ${u.ok ? '✓' : '✗'}</div>`
-            : '';
-          return `
+        const u = lastGradeReport && lastGradeReport.details[idx];
+        const userCol = u
+          ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">Saját válasz: ${escapeHtml(u.user)} ${u.ok ? '✓' : '✗'}</div>`
+          : '';
+        return `
             <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <div class="text-sm text-zinc-700 pr-4">${idx + 1}. ${q.label} <div class="text-xs font-mono text-zinc-400 mt-0.5">${q.formulaNote}</div>${userCol}</div>
-              <div class="font-mono font-semibold text-sm text-zinc-900 shrink-0">${fmtHu(q.expected)}</div>
+              <div class="text-sm text-zinc-700 dark:text-zinc-300 pr-4">${idx + 1}. ${q.label} <div class="text-xs font-mono text-zinc-400 dark:text-zinc-500 mt-0.5">${q.formulaNote}</div>${userCol}</div>
+              <div class="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 shrink-0">${fmtHu(q.expected)}</div>
             </div>
           `;
-        }).join('')}
+      }).join('')}
       </div>
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">1. Éves idősor Kimutatás (${currentExam.targetUnit.label})</h2>
       ${buildTimeSeriesTableHTML(currentExam)}
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">2. ${currentExam.scenario.itemCol} szerinti Kimutatás (${currentExam.targetUnit.label})</h2>
       ${buildItemBreakdownTableHTML(currentExam)}
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">3. Területi / Egység kontrolltábla</h2>
       ${buildUnitControlTableHTML(currentExam)}
     </div>
@@ -1799,12 +2600,26 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // =========================================================================
     // 7. INITIALIZATION & EVENT WIRING
     // =========================================================================
+
+    function applyCurrentConfigPreservingSeed() {
+      if (!currentExam) return;
+      const prevWasShared = currentExam.isSharedSeed;
+      const prevSeedCore = currentExam.seedCore;
+      const cfg = normalizeSeedConfig(readConfigFromUI());
+      applyConfigToUI(cfg);
+      currentExam = generateExamInstance(cfg, {
+        seedCore: prevSeedCore,
+        isSharedSeed: prevWasShared,
+      });
+      syncUrlSeedParam(prevWasShared ? currentExam.shareCode : null);
+      renderExamToUI(currentExam);
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       new CustomDropdown(
@@ -1855,11 +2670,25 @@
           { value: '\t', label: 'Tabulátor ( TSV )' },
         ],
         ';',
-        () => updateCsvPreviewUI()
+        () => {
+          updateCsvPreviewUI();
+          syncExportConfigToCurrentExam();
+        }
       );
 
       const triggerGenerate = () => {
-        currentExam = generateExamInstance(readConfigFromUI());
+        currentExam = generateExamInstance(readConfigFromUI(), { isSharedSeed: false });
+        syncUrlSeedParam(null);
+        renderExamToUI(currentExam);
+      };
+
+      const triggerSeededGenerate = parsed => {
+        applyConfigToUI(parsed.config);
+        currentExam = generateExamInstance(parsed.config, {
+          seedCore: parsed.seedCore,
+          isSharedSeed: true,
+        });
+        syncUrlSeedParam(currentExam.shareCode);
         renderExamToUI(currentExam);
       };
 
@@ -1868,13 +2697,90 @@
         triggerGenerate();
         document.getElementById('examSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      document.getElementById('configDetails')?.addEventListener('toggle', () => {
+        closeAllCustomDropdowns();
+      });
+
+      // Share & Seed Modal Wiring
+      document.getElementById('shareModalBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        const overlay = document.getElementById('shareModalOverlay');
+        if (overlay && !overlay.classList.contains('hidden')) {
+          closeShareModal();
+        } else {
+          openShareModal();
+        }
+      });
+      document.getElementById('examSeedBadge').addEventListener('click', () => openShareModal());
+      document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+      document.getElementById('applyPendingConfigBtn')?.addEventListener('click', () => {
+        applyCurrentConfigPreservingSeed();
+        setSeedModalFeedback('success', 'A beállítások alkalmazva lettek és a link frissült.');
+      });
+      document.getElementById('shareModalOverlay').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeShareModal();
+      });
+
+      ['shareCodeDisplay', 'shareLinkDisplay'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => el.select());
+        }
+      });
+
+      document.getElementById('copySeedCodeBtn').addEventListener('click', async e => {
+        if (!currentExam) return;
+        const ok = await copyTextToClipboard(currentExam.shareCode);
+        flashCopyButton(e.currentTarget, ok ? '✓ Kód másolva' : 'Nem sikerült');
+      });
+
+      document.getElementById('copyShareLinkBtn').addEventListener('click', async e => {
+        if (!currentExam) return;
+        const ok = await copyTextToClipboard(buildShareUrl(currentExam.shareCode));
+        flashCopyButton(e.currentTarget, ok ? '✓ Link másolva' : 'Nem sikerült');
+      });
+
+      document.getElementById('modalRandomGenerateBtn').addEventListener('click', () => {
+        triggerGenerate();
+        setSeedModalFeedback(null, '');
+        const seedInput = document.getElementById('seedLoadInput');
+        if (seedInput) seedInput.value = '';
+      });
+
+      document.getElementById('seedLoadForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const seedInput = document.getElementById('seedLoadInput');
+        const parsed = parseSeedInput(seedInput.value, readConfigFromUI());
+        if (!parsed.ok) {
+          if (parsed.crossPage) {
+            setSeedModalFeedback(
+              'warn',
+              `Ez a seed kód (${parsed.crossCode}) a(z) ${parsed.crossPage.label} gyakorlóhoz tartozik.`,
+              { href: parsed.targetHref, label: `Megnyitás a(z) ${parsed.crossPage.label} oldalon →` }
+            );
+          } else {
+            setSeedModalFeedback('error', parsed.error || 'Érvénytelen seed kód.');
+          }
+          return;
+        }
+        triggerSeededGenerate(parsed);
+        seedInput.value = '';
+        if (parsed.hadInvalidTokens) {
+          setSeedModalFeedback(
+            'warn',
+            `Betöltve (${currentExam.shareCode}), de néhány paraméter érvénytelen volt vagy korlátozva lett.`
+          );
+        } else {
+          setSeedModalFeedback('success', `Feladat betöltve ezzel a seeddel: ${currentExam.shareCode}`);
+        }
+      });
 
       document.getElementById('resetTimerBtn').addEventListener('click', startOrResetTimer);
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         try {
           localStorage.setItem('stat_zh_theme', isDark ? 'dark' : 'light');
-        } catch (e) {}
+        } catch (e) { }
       });
       window.addEventListener('storage', e => {
         if (e.key === 'stat_zh_theme') {
@@ -1910,9 +2816,37 @@
       document.getElementById('exportHtmlBtn').addEventListener('click', downloadAnswerHTML);
       document.getElementById('exportHtmlBtn2').addEventListener('click', downloadAnswerHTML);
 
-      // Generate initial dataset immediately
-      triggerGenerate();
+      // Generate initial dataset (honoring ?seed=... / #seed=... URL parameter if provided)
+      const urlSeedParam = getUrlSeedParam();
+      if (urlSeedParam !== null && urlSeedParam.trim() !== '') {
+        const parsedUrlSeed = parseSeedInput(urlSeedParam, DEFAULT_SEED_CONFIG);
+        if (parsedUrlSeed.ok) {
+          triggerSeededGenerate(parsedUrlSeed);
+          if (parsedUrlSeed.hadInvalidTokens) {
+            setSeedModalFeedback(
+              'warn',
+              `Betöltve (${currentExam.shareCode}), néhány paraméter érvénytelen volt vagy korlátozva lett.`
+            );
+            openShareModal(true);
+          }
+        } else if (parsedUrlSeed.crossPage) {
+          triggerGenerate();
+          setSeedModalFeedback(
+            'warn',
+            `Ez a link (${parsedUrlSeed.crossCode}) a(z) ${parsedUrlSeed.crossPage.label} gyakorlóhoz tartozik.`,
+            { href: parsedUrlSeed.targetHref, label: `Megnyitás a(z) ${parsedUrlSeed.crossPage.label} oldalon →` }
+          );
+          openShareModal(true);
+        } else {
+          triggerGenerate();
+          setSeedModalFeedback('error', parsedUrlSeed.error || 'Érvénytelen seed paraméter az URL-ben.');
+          openShareModal(true);
+        }
+      } else {
+        triggerGenerate();
+      }
     });
   </script>
 </body>
+
 </html>

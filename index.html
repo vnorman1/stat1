@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="hu">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor</title>
-  <meta name="description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor: khi-négyzet próba, kereszttábla, szórás és korreláció lépésről lépésre javítókulccsal." />
+  <meta name="description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor: khi-négyzet próba, kereszttábla, szórás és korreláció lépésről lépésre javítókulccsal." />
   <link rel="canonical" href="https://vnorman1.github.io/stat1/" />
   <link rel="icon" type="image/png" href="./favicon-chi2.png" />
   <link rel="apple-touch-icon" href="./favicon-chi2.png" />
@@ -14,7 +16,8 @@
   <meta property="og:locale" content="hu_HU" />
   <meta property="og:site_name" content="Statisztika I. — ZH Vizsgaszimulátor" />
   <meta property="og:title" content="Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor" />
-  <meta property="og:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
+  <meta property="og:description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
   <meta property="og:url" content="https://vnorman1.github.io/stat1/" />
   <meta property="og:image" content="https://vnorman1.github.io/stat1/og-image.png" />
   <meta property="og:image:type" content="image/png" />
@@ -22,13 +25,16 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Khi-négyzet (χ²) Vizsgaszimulátor & Adatbázis-generátor" />
-  <meta name="twitter:description" content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
+  <meta name="twitter:description"
+    content="Dinamikus Statisztika I. ZH vizsgaszimulátor és Excel CSV adatbázis-generátor lépésről lépésre javítókulccsal." />
   <meta name="twitter:image" content="https://vnorman1.github.io/stat1/og-image.png" />
 
   <!-- Grotesk & Monospace Fonts (full Hungarian latin-ext support) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Early Dark Mode Init (prevents flash across page navigation) -->
   <script>
@@ -39,7 +45,7 @@
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 
@@ -71,63 +77,79 @@
       color: #18181b;
       -webkit-font-smoothing: antialiased;
     }
+
     html.dark body {
       background-color: #09090b;
       color: #f4f4f5;
     }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+
     input[type="text"]:focus,
     input[type="number"]:focus {
       outline: none;
       border-color: #18181b;
       box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
     }
+
     html.dark input[type="text"]:focus,
     html.dark input[type="number"]:focus {
       border-color: #e4e4e7;
       box-shadow: 0 0 0 3px rgba(244, 244, 245, 0.12);
     }
-    details > summary {
+
+    details>summary {
       list-style: none;
     }
-    details > summary::-webkit-details-marker {
+
+    details>summary::-webkit-details-marker {
       display: none;
     }
+
     /* Custom scrollbar for custom select menus and large matrix previews */
     .thin-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     .thin-scroll::-webkit-scrollbar-track {
       background: transparent;
     }
+
     .thin-scroll::-webkit-scrollbar-thumb {
       background: #d4d4d8;
       border-radius: 9999px;
     }
+
     .thin-scroll::-webkit-scrollbar-thumb:hover {
       background: #a1a1aa;
     }
+
     html.dark .thin-scroll::-webkit-scrollbar-thumb {
       background: #3f3f46;
     }
+
     html.dark .thin-scroll::-webkit-scrollbar-thumb:hover {
       background: #52525b;
     }
   </style>
 </head>
-<body class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
+
+<body
+  class="min-h-screen font-sans selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900 transition-colors duration-150">
 
   <!-- Minimalist Top Header -->
-  <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
+  <header
+    class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-sm sticky top-0 z-40">
     <div class="max-w-4xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight">
+      <div class="flex items-center gap-3 min-w-0">
+        <span
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-display font-semibold text-sm tracking-tight shrink-0">
           χ²
         </span>
-        <div>
+        <div class="min-w-0">
           <h1 class="font-display font-semibold text-lg tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
             Khi-négyzet Vizsgaszimulátor
           </h1>
@@ -137,24 +159,36 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <div id="timerBox" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="timerBox"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-900 dark:border dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-mono tabular-nums">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="timerDisplay">00:00</span>
-          <button id="resetTimerBtn" type="button" title="Óra nullázása" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
+          <button id="resetTimerBtn" type="button" title="Óra nullázása"
+            class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white ml-1 transition">↺</button>
         </div>
 
+        <button id="shareModalBtn" type="button" title="Feladat megosztása és Seed" aria-label="Feladat megosztása és Seed" aria-expanded="false" aria-controls="shareModalOverlay"
+          class="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4m0 0L8 6m4-4v13" />
+          </svg>
+          <span id="shareActiveDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-zinc-950"></span>
+        </button>
+
         <button id="themeToggleBtn" type="button" title="Téma váltása (világos / sötét)" aria-label="Sötét mód váltása"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition">
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition shrink-0">
           <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
           </svg>
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
         </button>
 
-        <button id="quickGenerateBtn" type="button" class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
+        <button id="quickGenerateBtn" type="button"
+          class="font-display text-sm font-medium px-4 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition whitespace-nowrap">
           Új feladat generálása
         </button>
       </div>
@@ -166,16 +200,19 @@
     <!-- Generator Configuration Panel (with Custom Dropdowns & Extreme r x c Controls) -->
     <section class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl">
       <details id="configDetails" open>
-        <summary class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
+        <summary
+          class="px-8 py-6 cursor-pointer select-none flex items-center justify-between hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 rounded-2xl transition">
           <div>
             <h2 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
               Adatbázis és táblaméret beállítása
             </h2>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Válassz dummy témát, egyedi sor × oszlop szélességet (2×2-től 256×256-ig) és gyakoriság-alapú CSV felépítést.
+              Válassz dummy témát, egyedi sor × oszlop szélességet (2×2-től 256×256-ig) és gyakoriság-alapú CSV
+              felépítést.
             </p>
           </div>
-          <span class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
+          <span
+            class="text-xs font-mono text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded-md px-2.5 py-1">
             Beállítások ▾
           </span>
         </summary>
@@ -192,25 +229,30 @@
             </div>
 
             <!-- Custom Table Dimensions: Sorok (r) × Oszlopok (c) up to 256×256+ -->
-            <div class="md:col-span-2 bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+            <div
+              class="md:col-span-2 bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="block text-xs font-display uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                   Egyedi táblaméret: Sorok (r) × Oszlopok szélessége (c)
                 </label>
-                <label class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
-                  <input id="randomDimCheckbox" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
+                <label
+                  class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
+                  <input id="randomDimCheckbox" type="checkbox"
+                    class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
                   Véletlen vizsgaméret (3–5)
                 </label>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Sorkategóriák száma (r: 2 – 512)</span>
+                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Sorkategóriák száma
+                    (r: 2 – 512)</span>
                   <input id="rowsInput" type="number" min="2" max="512" step="1" value="4"
                     class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
                 </div>
                 <div>
-                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Oszlopkategóriák / szélesség (c: 2 – 512)</span>
+                  <span class="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">Oszlopkategóriák /
+                    szélesség (c: 2 – 512)</span>
                   <input id="colsInput" type="number" min="2" max="512" step="1" value="4"
                     class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
                 </div>
@@ -219,27 +261,39 @@
               <!-- Preset Dimension Chips -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <span class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mr-1">Gyorsméretek:</span>
-                <button type="button" data-dim="2x2" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">2×2</button>
-                <button type="button" data-dim="3x4" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">3×4</button>
-                <button type="button" data-dim="4x4" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 transition">4×4</button>
-                <button type="button" data-dim="6x10" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">6×10</button>
-                <button type="button" data-dim="16x16" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">16×16</button>
-                <button type="button" data-dim="64x64" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">64×64</button>
-                <button type="button" data-dim="128x128" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">128×128</button>
-                <button type="button" data-dim="256x256" class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 hover:border-amber-600 text-amber-900 dark:text-amber-200 font-medium transition">256×256 Extrém</button>
+                <button type="button" data-dim="2x2"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">2×2</button>
+                <button type="button" data-dim="3x4"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">3×4</button>
+                <button type="button" data-dim="4x4"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 transition">4×4</button>
+                <button type="button" data-dim="6x10"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">6×10</button>
+                <button type="button" data-dim="16x16"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">16×16</button>
+                <button type="button" data-dim="64x64"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">64×64</button>
+                <button type="button" data-dim="128x128"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-400 text-zinc-700 dark:text-zinc-300 transition">128×128</button>
+                <button type="button" data-dim="256x256"
+                  class="dim-preset text-xs font-mono px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 hover:border-amber-600 text-amber-900 dark:text-amber-200 font-medium transition">256×256
+                  Extrém</button>
               </div>
             </div>
 
             <!-- Total Sample Frequency N (Σ gyakorisag) -->
             <div>
-              <label for="sampleSizeInput" class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              <label for="sampleSizeInput"
+                class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                 Összes elemszám / Σ gyakoriság (N)
               </label>
               <div class="flex items-center gap-2.5">
                 <input id="sampleSizeInput" type="number" min="100" max="50000000" step="100" value="1200"
                   class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-950 px-4 py-2.5 text-sm font-mono tabular-nums text-zinc-900 dark:text-zinc-100 transition" />
-                <label class="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap cursor-pointer select-none px-1">
-                  <input id="autoNCheckbox" type="checkbox" checked class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
+                <label
+                  class="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap cursor-pointer select-none px-1">
+                  <input id="autoNCheckbox" type="checkbox" checked
+                    class="rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100" />
                   Automatikus
                 </label>
               </div>
@@ -272,13 +326,15 @@
             <!-- Custom Dropdown: CSV delimiter & column padding -->
             <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                <label
+                  class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                   CSV oszlopelválasztó karakter
                 </label>
                 <div id="delimiterDropdown" data-value=";"></div>
               </div>
               <div>
-                <label class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+                <label
+                  class="block text-xs font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                   CSV formázás / oszlopszélesség
                 </label>
                 <div id="csvPadDropdown" data-value="compact"></div>
@@ -287,11 +343,15 @@
 
           </div>
 
-          <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
+          <div
+            class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
             <p id="generatorStatusNote" class="text-xs text-zinc-500 dark:text-zinc-400">
-              A generált CSV mindig tartalmazza a <span class="font-mono text-zinc-800 dark:text-zinc-200">gyakorisag</span> oszlopot és teljesíti a <span class="font-mono">min(f*ᵢⱼ) ≥ 5</span> feltételt.
+              A generált CSV mindig tartalmazza a <span
+                class="font-mono text-zinc-800 dark:text-zinc-200">gyakorisag</span> oszlopot és teljesíti a <span
+                class="font-mono">min(f*ᵢⱼ) ≥ 5</span> feltételt.
             </p>
-            <button id="applyGenerateBtn" type="button" class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
+            <button id="applyGenerateBtn" type="button"
+              class="font-display text-sm font-medium px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition">
               Beállítások alkalmazása és generálás
             </button>
           </div>
@@ -300,20 +360,29 @@
     </section>
 
     <!-- Exam Simulation Sheet (Moodle-inspired, spacious & clean) -->
-    <section id="examSection" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
+    <section id="examSection"
+      class="scroll-mt-24 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-10">
 
       <!-- Exam Prompt Header -->
       <div class="space-y-5 pb-8 border-b border-zinc-100 dark:border-zinc-800">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <span id="examBadge" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
-            Vizsgafeladat #1
-          </span>
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="examBadge"
+              class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 border border-transparent px-3 py-1 rounded-full">
+              Vizsgafeladat #1
+            </span>
+            <button id="examSeedBadge" type="button" title="Seed kód megnyitása / másolása"
+              class="inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 px-2.5 py-1 rounded-full transition">
+              <span>#—</span>
+            </button>
+          </div>
           <span id="datasetMetaBadge" class="text-xs font-mono text-zinc-400 dark:text-zinc-500 tabular-nums">
             —
           </span>
         </div>
 
-        <p id="examPromptText" class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
+        <p id="examPromptText"
+          class="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 leading-relaxed font-normal">
           <!-- Populated dynamically -->
         </p>
 
@@ -343,7 +412,8 @@
 
         <!-- Collapsible Live CSV Preview Box -->
         <div id="csvPreviewBox" class="hidden pt-2">
-          <div class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
+          <div
+            class="rounded-xl bg-zinc-950 text-zinc-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto thin-scroll border border-zinc-800">
             <div class="flex items-center justify-between text-[11px] text-zinc-400 pb-2 mb-2 border-b border-zinc-800">
               <span id="csvPreviewMeta">CSV minta</span>
               <span>UTF-8 BOM</span>
@@ -358,7 +428,8 @@
 
         <!-- Q1: Empirical relative frequency (%) -->
         <div class="space-y-2.5" data-qblock="q1">
-          <label for="q1Input" id="q1Label" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed">
+          <label for="q1Input" id="q1Label"
+            class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed">
             1. Mennyi a ... tapasztalati relatív gyakorisága százalékban?
           </label>
           <div class="flex flex-wrap items-center gap-4">
@@ -434,14 +505,16 @@
         <!-- Q8: Pearson Residuals Statement -->
         <div class="space-y-3 pt-2" data-qblock="q8">
           <p class="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-            8. Melyik állítás igaz? <span class="text-zinc-400 dark:text-zinc-500 font-normal">(Pearson-féle maradékok alapján)</span>
+            8. Melyik állítás igaz? <span class="text-zinc-400 dark:text-zinc-500 font-normal">(Pearson-féle maradékok
+              alapján)</span>
           </p>
           <div id="q8Options" class="space-y-2.5 pt-1"></div>
           <div id="q8Feedback" class="text-xs font-medium hidden pt-1"></div>
         </div>
 
         <!-- Action Bar -->
-        <div class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+        <div
+          class="pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <button id="checkAnswersBtn" type="button"
               class="font-display font-medium text-sm px-6 py-3 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-[0.99] transition">
@@ -466,11 +539,13 @@
     </section>
 
     <!-- Full Step-by-Step Solution & Tables Section -->
-    <section id="solutionSection" class="hidden space-y-10">
+    <section id="solutionSection" class="hidden scroll-mt-24 space-y-10">
 
       <!-- Summary Metrics Card -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
-        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-12 space-y-8">
+        <div
+          class="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-6">
           <div>
             <h2 class="font-display font-semibold text-xl text-zinc-900 dark:text-zinc-100 tracking-tight">
               Részletes megoldókulcs és levezetés
@@ -487,16 +562,20 @@
 
         <div id="metricsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
 
-        <div class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
+        <div
+          class="bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 rounded-xl p-6 space-y-4">
           <h3 class="font-display font-semibold text-sm text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
             Alkalmazott képletek (11. előadás)
           </h3>
-          <div id="formulasBlock" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto"></div>
+          <div id="formulasBlock"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-700 dark:text-zinc-300 overflow-x-auto">
+          </div>
         </div>
       </div>
 
       <!-- Large Matrix Notice & Top Residuals (shown automatically when r > 18 or c > 18) -->
-      <div id="largeMatrixNotice" class="hidden bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 rounded-2xl p-6 sm:p-8 space-y-4">
+      <div id="largeMatrixNotice"
+        class="hidden bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 rounded-2xl p-6 sm:p-8 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-display font-semibold text-base text-amber-950 dark:text-amber-200" id="largeMatrixTitle">
@@ -513,20 +592,23 @@
       </div>
 
       <!-- Table 1: Observed Contingency Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div>
           <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
             1. Tapasztalati gyakoriságok – Kontingenciatábla (<span class="font-mono">fᵢⱼ</span>)
           </h3>
           <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Excel Kimutatás (Pivot-tábla: Értékek = <span class="font-mono">Összeg / gyakorisag</span>) eredménye peremgyakoriságokkal és megoszlási %-okkal.
+            Excel Kimutatás (Pivot-tábla: Értékek = <span class="font-mono">Összeg / gyakorisag</span>) eredménye
+            peremgyakoriságokkal és megoszlási %-okkal.
           </p>
         </div>
         <div id="observedTableContainer"></div>
       </div>
 
       <!-- Table 2: Expected Frequencies Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div>
           <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
             2. Elméleti (feltételezett) gyakoriságok (<span class="font-mono">f*ᵢⱼ</span>)
@@ -539,7 +621,8 @@
       </div>
 
       <!-- Table 3: Pearson Residuals Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto thin-scroll">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
@@ -550,10 +633,12 @@
             </p>
           </div>
           <div class="flex items-center gap-3 text-xs">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
               r &gt; +2: szignifikánsan nagyobb
             </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70">
               r &lt; −2: szignifikánsan kisebb
             </span>
           </div>
@@ -562,11 +647,13 @@
       </div>
 
       <!-- Excel Cheat Sheet -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
+      <div
+        class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
         <h3 class="font-display font-semibold text-base text-zinc-900 dark:text-zinc-100">
           Magyar Excel lépésről lépésre puska ehhez a feladathoz
         </h3>
-        <ol id="excelGuideList" class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
+        <ol id="excelGuideList"
+          class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 list-decimal list-inside leading-relaxed"></ol>
       </div>
 
     </section>
@@ -577,22 +664,124 @@
 
   </main>
 
+  <!-- Seed & Share Modal -->
+  <div id="shareModalOverlay" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle"
+    class="hidden fixed inset-0 z-[60] bg-zinc-950/35 dark:bg-black/60 backdrop-blur-[2px] flex items-start justify-center pt-16 sm:pt-24 px-4 pb-6 overflow-y-auto">
+    <div id="shareModalPanel"
+      class="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl shadow-zinc-900/15 dark:shadow-black/60 overflow-hidden transition-all duration-150 opacity-0 -translate-y-2">
+      <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-mono text-xs font-semibold shrink-0">χ²</span>
+          <div class="min-w-0">
+            <h2 id="shareModalTitle" class="font-display font-semibold text-sm text-zinc-900 dark:text-zinc-100 leading-tight truncate">
+              Feladat megosztása &amp; Seed
+            </h2>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              Ugyanazzal a kóddal mindenki azonos CSV-t és kérdéseket kap.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="shareModalStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+            Véletlen
+          </span>
+          <button id="closeShareModalBtn" type="button" aria-label="Bezárás"
+            class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div id="shareUnappliedBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 space-y-2">
+          <p>A beállításokban módosítottál, ami még nincs alkalmazva erre a feladatra (és a linkre).</p>
+          <button id="applyPendingConfigBtn" type="button"
+            class="inline-flex items-center gap-1.5 font-display font-medium px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition">
+            Beállítások alkalmazása és link frissítése
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <label for="shareCodeDisplay" class="text-[11px] font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Aktuális feladat kódja
+            </label>
+            <span id="shareConfigSummary" class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 truncate max-w-[210px] sm:max-w-[230px]">
+              Alapértelmezett beállítások
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="shareCodeDisplay" type="text" readonly value="—"
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3.5 py-2 font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 select-all focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400" />
+            <button id="copySeedCodeBtn" type="button"
+              class="shrink-0 font-display text-xs font-medium px-3.5 py-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 transition">
+              Kód másolása
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="shareLinkDisplay" type="text" readonly value="—"
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/70 px-3 py-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 select-all focus:outline-none" />
+            <button id="copyShareLinkBtn" type="button"
+              class="shrink-0 font-mono text-xs px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+              Link másolása
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-zinc-100 dark:border-zinc-800"></div>
+
+        <form id="seedLoadForm" class="space-y-2.5">
+          <label for="seedLoadInput" class="block text-[11px] font-display uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Seed vagy megosztott link betöltése
+          </label>
+          <div class="flex items-center gap-2">
+            <input id="seedLoadInput" type="text" autocomplete="off" spellcheck="false"
+              placeholder="pl. CHI-K7M2P9 vagy teljes link..."
+              class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2 font-mono text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400" />
+            <button type="submit"
+              class="shrink-0 font-display text-xs font-medium px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition">
+              Betöltés
+            </button>
+          </div>
+          <div id="seedModalFeedback" class="hidden rounded-xl px-3 py-2 text-xs"></div>
+        </form>
+      </div>
+
+      <div class="px-5 py-3 bg-zinc-50/80 dark:bg-zinc-950/60 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+          Oldalfrissítésnél seed nélkül új random feladat indul.
+        </span>
+        <button id="modalRandomGenerateBtn" type="button"
+          class="shrink-0 font-display text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+          Új véletlen
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Tool Switcher (GitHub Pages multi-tool navigation) -->
   <nav aria-label="Feladattípus választó"
     class="fixed bottom-5 right-5 z-50 flex flex-col items-stretch gap-1 p-1.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 shadow-lg shadow-zinc-900/10 dark:shadow-black/40">
     <a href="./index.html" aria-current="page"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[11px] font-semibold">χ²</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900 font-mono text-[11px] font-semibold">χ²</span>
       <span>Khi-négyzet</span>
     </a>
     <a href="./lanc-bazis-terv.html"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[10px] font-semibold">V%</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[10px] font-semibold">V%</span>
       <span>Lánc • Bázis • Terv</span>
     </a>
     <a href="./leiro.html"
       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-display font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/90 dark:hover:bg-zinc-800/90 whitespace-nowrap transition">
-      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
+      <span
+        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold">x̄</span>
       <span>Leíró statisztika</span>
     </a>
   </nav>
@@ -609,7 +798,7 @@
         this.container = document.getElementById(containerId);
         this.options = options;
         this.value = initialValue ?? (options[0] ? options[0].value : '');
-        this.onChange = onChange || (() => {});
+        this.onChange = onChange || (() => { });
         this.isOpen = false;
         this.render();
         customDropdownRegistry.set(containerId, this);
@@ -642,7 +831,7 @@
             </svg>
           </button>
           <div data-dd-menu
-            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-50 max-h-64 overflow-y-auto thin-scroll">
+            class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl shadow-zinc-900/5 dark:shadow-black/50 py-1.5 z-30 max-h-64 overflow-y-auto thin-scroll">
             ${this.options.map(opt => `
               <button type="button" data-dd-opt="${opt.value}"
                 class="w-full flex items-center justify-between gap-3 px-4 py-2 text-left text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-800/80">
@@ -726,8 +915,708 @@
 
     document.addEventListener('click', closeAllCustomDropdowns);
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeAllCustomDropdowns();
+      if (e.key === 'Escape') {
+        closeAllCustomDropdowns();
+        if (typeof closeShareModal === 'function') closeShareModal();
+      }
     });
+
+    // =========================================================================
+    // 1B. DETERMINISTIC SEED ENGINE, CONFIG ENCODER & SHARE MODAL HELPERS
+    // =========================================================================
+
+    const PAGE_SEED_PREFIX = 'CHI';
+    const SEED_PAGES = {
+      CHI: { file: 'index.html', label: 'Khi-négyzet (χ²)' },
+      VBT: { file: 'lanc-bazis-terv.html', label: 'Lánc • Bázis • Terv (V%)' },
+      LEI: { file: 'leiro.html', label: 'Leíró statisztika (x̄)' },
+    };
+    const SEED_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    let activeRng = Math.random;
+    function rng() {
+      return activeRng();
+    }
+
+    function xmur3(str) {
+      let h = 1779033703 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return function () {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return (h ^= h >>> 16) >>> 0;
+      };
+    }
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createSeededRng(seedStr) {
+      const seedFn = xmur3(seedStr);
+      return mulberry32(seedFn());
+    }
+
+    function generateRandomSeedCore(len = 6) {
+      let out = '';
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(len);
+        crypto.getRandomValues(buf);
+        for (let i = 0; i < len; i++) {
+          out += SEED_ALPHABET[buf[i] % SEED_ALPHABET.length];
+        }
+        return out;
+      }
+      for (let i = 0; i < len; i++) {
+        out += SEED_ALPHABET[Math.floor(Math.random() * SEED_ALPHABET.length)];
+      }
+      return out;
+    }
+
+    const DEFAULT_SEED_CONFIG = {
+      scenarioId: 'income_saving',
+      rows: '4',
+      cols: '4',
+      randomDim: false,
+      sampleSize: '1200',
+      autoN: true,
+      alpha: 'random',
+      extraVars: '0',
+      relationMode: 'exam',
+      delimiter: ';',
+      padMode: 'compact',
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeSeedConfig(cfg) {
+      const base = { ...DEFAULT_SEED_CONFIG, ...(cfg || {}) };
+      const validScenario = base.scenarioId === 'random' || (typeof SCENARIOS !== 'undefined' && SCENARIOS.some(s => s.id === base.scenarioId));
+      const scenarioId = validScenario ? base.scenarioId : DEFAULT_SEED_CONFIG.scenarioId;
+
+      const randomDim = Boolean(base.randomDim);
+      const hasR = base.rows !== '' && base.rows !== null && base.rows !== undefined;
+      const hasC = base.cols !== '' && base.cols !== null && base.cols !== undefined;
+      const rawR = hasR ? Number(base.rows) : NaN;
+      const rawC = hasC ? Number(base.cols) : NaN;
+      const rowsNum = Number.isFinite(rawR) ? Math.max(2, Math.min(512, Math.round(rawR))) : 4;
+      const colsNum = Number.isFinite(rawC) ? Math.max(2, Math.min(512, Math.round(rawC))) : 4;
+
+      const cells = rowsNum * colsNum;
+      const minSafeN = randomDim ? 160 : Math.max(160, cells * 16);
+      const autoN = base.autoN !== false;
+      const hasN = base.sampleSize !== '' && base.sampleSize !== null && base.sampleSize !== undefined;
+      const rawN = hasN ? Number(base.sampleSize) : NaN;
+      let nNum = Number.isFinite(rawN) ? Math.max(100, Math.min(50000000, Math.round(rawN))) : 1200;
+      if (!autoN && !randomDim && nNum < minSafeN) {
+        nNum = minSafeN;
+      }
+
+      const alpha = ['random', '0.10', '0.05', '0.01'].includes(String(base.alpha))
+        ? String(base.alpha)
+        : DEFAULT_SEED_CONFIG.alpha;
+      let extraVars = ['0', '1', '2', '3'].includes(String(base.extraVars))
+        ? String(base.extraVars)
+        : DEFAULT_SEED_CONFIG.extraVars;
+      if (!randomDim && cells > 10000) {
+        extraVars = '0';
+      }
+      const relationMode = ['exam', 'dependent', 'independent'].includes(String(base.relationMode))
+        ? String(base.relationMode)
+        : DEFAULT_SEED_CONFIG.relationMode;
+      const delimiter = [';', ',', '\t'].includes(base.delimiter) ? base.delimiter : DEFAULT_SEED_CONFIG.delimiter;
+      const padMode = ['compact', 'padded'].includes(base.padMode) ? base.padMode : DEFAULT_SEED_CONFIG.padMode;
+
+      return {
+        scenarioId,
+        randomDim,
+        rows: String(rowsNum),
+        cols: String(colsNum),
+        autoN,
+        sampleSize: String(nNum),
+        alpha,
+        extraVars,
+        relationMode,
+        delimiter,
+        padMode,
+      };
+    }
+
+    function encodeShareCode(seedCore, config) {
+      const cfg = normalizeSeedConfig(config);
+      const tokens = [];
+
+      if (cfg.scenarioId === 'random') {
+        tokens.push('SR');
+      } else if (typeof SCENARIOS !== 'undefined') {
+        const sIdx = SCENARIOS.findIndex(s => s.id === cfg.scenarioId);
+        if (sIdx > 0) tokens.push(`S${sIdx}`);
+      }
+
+      if (cfg.randomDim) {
+        tokens.push('D1');
+      } else {
+        if (cfg.rows !== '4') tokens.push(`R${cfg.rows}`);
+        if (cfg.cols !== '4') tokens.push(`C${cfg.cols}`);
+      }
+
+      if (!cfg.autoN) {
+        tokens.push(`N${cfg.sampleSize}`);
+      }
+
+      if (cfg.alpha === '0.01') tokens.push('A01');
+      else if (cfg.alpha === '0.05') tokens.push('A05');
+      else if (cfg.alpha === '0.10') tokens.push('A10');
+
+      if (cfg.extraVars !== '0') {
+        tokens.push(`E${cfg.extraVars}`);
+      }
+
+      if (cfg.relationMode === 'dependent') tokens.push('MD');
+      else if (cfg.relationMode === 'independent') tokens.push('MI');
+
+      if (cfg.delimiter === ',') tokens.push('DC');
+      else if (cfg.delimiter === '\t') tokens.push('DT');
+
+      if (cfg.padMode === 'padded') tokens.push('PP');
+
+      return tokens.length > 0
+        ? `${PAGE_SEED_PREFIX}-${seedCore}.${tokens.join('-')}`
+        : `${PAGE_SEED_PREFIX}-${seedCore}`;
+    }
+
+    function describeConfigSummary(config) {
+      const cfg = normalizeSeedConfig(config);
+      const parts = [];
+      if (cfg.randomDim) parts.push('3–5×3–5');
+      else if (cfg.rows !== '4' || cfg.cols !== '4') parts.push(`${cfg.rows}×${cfg.cols}`);
+      if (cfg.alpha !== 'random') parts.push(`α=${Math.round(Number(cfg.alpha) * 100)}%`);
+      if (!cfg.autoN) parts.push(`N=${Number(cfg.sampleSize).toLocaleString('hu-HU')}`);
+      if (cfg.extraVars !== '0') parts.push(`+${cfg.extraVars} oszlop`);
+      if (cfg.relationMode === 'dependent') parts.push('H₁');
+      else if (cfg.relationMode === 'independent') parts.push('H₀');
+      if (cfg.scenarioId === 'random') {
+        parts.push('téma: random');
+      } else if (cfg.scenarioId !== DEFAULT_SEED_CONFIG.scenarioId && typeof SCENARIOS !== 'undefined') {
+        const sc = SCENARIOS.find(s => s.id === cfg.scenarioId);
+        const label = sc ? sc.title.split('(')[0].trim() : cfg.scenarioId;
+        parts.push(label);
+      }
+      if (cfg.delimiter === ',') parts.push('CSV: vessző');
+      else if (cfg.delimiter === '\t') parts.push('CSV: TSV');
+      if (cfg.padMode === 'padded') parts.push('fix oszlopszélesség');
+      return parts.length > 0 ? parts.join(' • ') : 'Alapértelmezett beállítások';
+    }
+
+    function sanitizeSeedCore(raw) {
+      return String(raw || '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[–—−]/g, '-')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^A-Z0-9_-]/g, '')
+        .replace(/^[-_]+|[-_]+$/g, '')
+        .slice(0, 32);
+    }
+
+    function normalizeSeedTextNoise(raw) {
+      return String(raw || '')
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[–—−]/g, '-')
+        .trim();
+    }
+
+    function detectPageFromUrlPath(pathname) {
+      const p = String(pathname || '').toLowerCase();
+      if (/\/lanc-bazis-terv(?:\.html)?\/?$/.test(p)) return 'VBT';
+      if (/\/leiro(?:\.html)?\/?$/.test(p)) return 'LEI';
+      if (/\/index(?:\.html)?\/?$/.test(p) || /^\/(?:stat1\/?)?$/.test(p)) return 'CHI';
+      return null;
+    }
+
+    function getSeedParamCaseInsensitive(params) {
+      if (!params) return null;
+      for (const [k, v] of params.entries()) {
+        if (k.toLowerCase() === 'seed') return v;
+      }
+      for (const [k, v] of params.entries()) {
+        if (k.toLowerCase() === 's') return v;
+      }
+      return null;
+    }
+
+    function getUrlSeedParam() {
+      if (typeof window === 'undefined' || !window.location) return null;
+      const fromSearch = getSeedParamCaseInsensitive(new URLSearchParams(window.location.search || ''));
+      if (fromSearch !== null && fromSearch.trim() !== '') return fromSearch;
+      const rawHash = String(window.location.hash || '').replace(/^#/, '');
+      if (/^(?:seed|s)=/i.test(rawHash) || /(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+        const fromHash = getSeedParamCaseInsensitive(new URLSearchParams(rawHash));
+        if (fromHash !== null && fromHash.trim() !== '') return fromHash;
+      }
+      return null;
+    }
+
+    function parseSeedInput(rawInput, fallbackConfig) {
+      const cleanedRaw = normalizeSeedTextNoise(rawInput);
+      const cleaned = cleanedRaw.replace(/^[\s"'`(\[]+|[\s"'`)\]]+$/g, '').trim();
+      if (!cleaned) {
+        return { ok: false, error: 'Adj meg egy seed kódot vagy megosztott linket.' };
+      }
+
+      let candidate = cleaned;
+      let urlPagePrefix = null;
+
+      const isSeedPrefixedCandidate = /^#?(?:CHI|VBT|LEI)\s*-/i.test(cleaned);
+      const isProtocolUrl = /^(?:https?|file):\/\//i.test(cleaned);
+      const isRelOrQueryUrl = /^(?:\/|\.\/|\.\.\/)/.test(cleaned) || /[?&#](?:seed|s)=/i.test(cleaned) || /^(?:seed|s)=/i.test(cleaned);
+      const isProtocolLessDomainUrl = !isSeedPrefixedCandidate && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/|\?|#)/i.test(cleaned);
+      const looksLikeUrl = isProtocolUrl || isRelOrQueryUrl || isProtocolLessDomainUrl;
+
+      if (looksLikeUrl) {
+        try {
+          const baseHref = (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol))
+            ? window.location.href
+            : 'https://vnorman1.github.io/stat1/index.html';
+          let urlStr = cleaned;
+          if (/^(?:seed|s)=/i.test(cleaned)) {
+            urlStr = `${baseHref.split(/[?#]/)[0]}?${cleaned}`;
+          } else if (cleaned.startsWith('?') || cleaned.startsWith('#')) {
+            urlStr = `${baseHref.split(/[?#]/)[0]}${cleaned}`;
+          } else if (isProtocolLessDomainUrl && !isProtocolUrl) {
+            urlStr = `https://${cleaned}`;
+          }
+          const u = new URL(urlStr, baseHref);
+          urlPagePrefix = detectPageFromUrlPath(u.pathname);
+          let extracted = getSeedParamCaseInsensitive(u.searchParams);
+          if (!extracted && u.hash) {
+            extracted = getSeedParamCaseInsensitive(new URLSearchParams(u.hash.replace(/^#/, '')));
+          }
+          if (!extracted || !extracted.trim()) {
+            return { ok: false, error: 'A beillesztett link nem tartalmaz ?seed=... kódot.' };
+          }
+          candidate = normalizeSeedTextNoise(extracted).replace(/^[\s"'`(\[#]+|[\s"'`)\]]+$/g, '');
+        } catch (_) {
+          return { ok: false, error: 'Érvénytelen link formátum.' };
+        }
+      } else {
+        candidate = candidate.replace(/^#+/, '').trim();
+      }
+
+      const prefixMatch = candidate.match(/^\s*(CHI|VBT|LEI)\s*-\s*(.*)$/i);
+      if (prefixMatch) {
+        const prefix = prefixMatch[1].toUpperCase();
+        const rest = prefixMatch[2].trim();
+        const dotIdx = rest.indexOf('.');
+        const rawCore = dotIdx === -1 ? rest : rest.slice(0, dotIdx);
+        const cfgStr = dotIdx === -1 ? '' : rest.slice(dotIdx + 1);
+        const seedCore = sanitizeSeedCore(rawCore);
+
+        if (!seedCore) {
+          return { ok: false, error: 'Hiányzó vagy érvénytelen seed azonosító a kód előtagja után.' };
+        }
+
+        if (prefix !== PAGE_SEED_PREFIX) {
+          const targetPage = SEED_PAGES[prefix];
+          const normalizedCross = cfgStr.trim().length > 0
+            ? `${prefix}-${seedCore}.${cfgStr.trim().toUpperCase().replace(/\s+/g, '')}`
+            : `${prefix}-${seedCore}`;
+          return {
+            ok: false,
+            crossPage: targetPage,
+            crossCode: normalizedCross,
+            targetHref: `./${targetPage.file}?seed=${encodeURIComponent(normalizedCross)}`,
+          };
+        }
+
+        const parsedCfg = { ...DEFAULT_SEED_CONFIG };
+        let hadInvalidTokens = false;
+        let sawD1 = false;
+        let sawExplicitDim = false;
+
+        if (cfgStr.trim().length > 0) {
+          const tokens = cfgStr.trim().split(/-(?=[A-Za-z])/).map(t => t.trim().toUpperCase()).filter(Boolean);
+          for (const tok of tokens) {
+            if (tok === 'SR') {
+              parsedCfg.scenarioId = 'random';
+            } else if (/^S\d+$/.test(tok)) {
+              const idx = Number(tok.slice(1));
+              if (typeof SCENARIOS !== 'undefined' && idx >= 0 && idx < SCENARIOS.length) {
+                parsedCfg.scenarioId = SCENARIOS[idx].id;
+              } else {
+                hadInvalidTokens = true;
+              }
+            } else if (tok === 'D1') {
+              sawD1 = true;
+              parsedCfg.randomDim = true;
+            } else if (tok === 'D0') {
+              sawD1 = false;
+              parsedCfg.randomDim = false;
+            } else if (/^R-?\d+$/.test(tok)) {
+              const rawVal = Number(tok.slice(1));
+              const clamped = Math.max(2, Math.min(512, Math.round(rawVal)));
+              if (clamped !== rawVal) hadInvalidTokens = true;
+              parsedCfg.rows = String(clamped);
+              sawExplicitDim = true;
+            } else if (/^C-?\d+$/.test(tok)) {
+              const rawVal = Number(tok.slice(1));
+              const clamped = Math.max(2, Math.min(512, Math.round(rawVal)));
+              if (clamped !== rawVal) hadInvalidTokens = true;
+              parsedCfg.cols = String(clamped);
+              sawExplicitDim = true;
+            } else if (/^N-?\d+$/.test(tok)) {
+              const rawVal = Number(tok.slice(1));
+              const clamped = Math.max(100, Math.min(50000000, Math.round(rawVal)));
+              if (clamped !== rawVal) hadInvalidTokens = true;
+              parsedCfg.autoN = false;
+              parsedCfg.sampleSize = String(clamped);
+            } else if (tok === 'A01') {
+              parsedCfg.alpha = '0.01';
+            } else if (tok === 'A05') {
+              parsedCfg.alpha = '0.05';
+            } else if (tok === 'A10') {
+              parsedCfg.alpha = '0.10';
+            } else if (tok === 'AR') {
+              parsedCfg.alpha = 'random';
+            } else if (/^E[0-3]$/.test(tok)) {
+              parsedCfg.extraVars = tok.slice(1);
+            } else if (tok === 'MD') {
+              parsedCfg.relationMode = 'dependent';
+            } else if (tok === 'MI') {
+              parsedCfg.relationMode = 'independent';
+            } else if (tok === 'ME') {
+              parsedCfg.relationMode = 'exam';
+            } else if (tok === 'DS') {
+              parsedCfg.delimiter = ';';
+            } else if (tok === 'DC') {
+              parsedCfg.delimiter = ',';
+            } else if (tok === 'DT') {
+              parsedCfg.delimiter = '\t';
+            } else if (tok === 'PC') {
+              parsedCfg.padMode = 'compact';
+            } else if (tok === 'PP') {
+              parsedCfg.padMode = 'padded';
+            } else {
+              hadInvalidTokens = true;
+            }
+          }
+          if (sawD1) {
+            parsedCfg.randomDim = true;
+            if (sawExplicitDim) hadInvalidTokens = true;
+          } else if (sawExplicitDim) {
+            parsedCfg.randomDim = false;
+          }
+        }
+
+        const configNormalized = normalizeSeedConfig(parsedCfg);
+        return {
+          ok: true,
+          seedCore,
+          config: configNormalized,
+          hadInvalidTokens,
+        };
+      }
+
+      if (urlPagePrefix && urlPagePrefix !== PAGE_SEED_PREFIX) {
+        const targetPage = SEED_PAGES[urlPagePrefix];
+        const bareSanitized = sanitizeSeedCore(candidate);
+        if (!bareSanitized) {
+          return { ok: false, error: 'A megosztott link nem tartalmaz érvényes seed kódot.' };
+        }
+        return {
+          ok: false,
+          crossPage: targetPage,
+          crossCode: bareSanitized,
+          targetHref: `./${targetPage.file}?seed=${encodeURIComponent(bareSanitized)}`,
+        };
+      }
+
+      const seedCore = sanitizeSeedCore(candidate);
+      if (!seedCore) {
+        return { ok: false, error: 'Érvénytelen seed kód. Használj betűket vagy számokat (pl. CHI-K7M2P9).' };
+      }
+
+      const effectiveFallback = looksLikeUrl ? DEFAULT_SEED_CONFIG : (fallbackConfig || DEFAULT_SEED_CONFIG);
+      return {
+        ok: true,
+        seedCore,
+        config: normalizeSeedConfig(effectiveFallback),
+        hadInvalidTokens: false,
+      };
+    }
+
+    function buildShareUrl(shareCode) {
+      if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+        try {
+          const u = new URL(window.location.href);
+          u.hash = '';
+          u.search = '';
+          u.searchParams.set('seed', shareCode);
+          return u.toString();
+        } catch (_) {}
+      }
+      const canonical = typeof document !== 'undefined'
+        ? document.querySelector('link[rel="canonical"]')
+        : null;
+      const base = (canonical && canonical.href)
+        ? canonical.href.split(/[?#]/)[0]
+        : `https://vnorman1.github.io/stat1/${SEED_PAGES[PAGE_SEED_PREFIX].file}`;
+      return `${base}?seed=${encodeURIComponent(shareCode)}`;
+    }
+
+    function syncUrlSeedParam(shareCodeOrNull) {
+      if (typeof window === 'undefined' || !window.location || !/^https?:$/i.test(window.location.protocol)) {
+        return;
+      }
+      try {
+        const u = new URL(window.location.href);
+        let changed = false;
+        if (shareCodeOrNull) {
+          if (u.searchParams.get('seed') !== shareCodeOrNull) {
+            u.searchParams.set('seed', shareCodeOrNull);
+            changed = true;
+          }
+          const rawHash = u.hash.replace(/^#/, '');
+          if (/(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+            u.hash = '';
+            changed = true;
+          }
+        } else {
+          for (const k of [...u.searchParams.keys()]) {
+            if (k.toLowerCase() === 'seed' || k.toLowerCase() === 's') {
+              u.searchParams.delete(k);
+              changed = true;
+            }
+          }
+          const rawHash = u.hash.replace(/^#/, '');
+          if (/(?:^|&)(?:seed|s)=/i.test(rawHash)) {
+            u.hash = '';
+            changed = true;
+          }
+        }
+        if (changed) window.history.replaceState(null, '', u.toString());
+      } catch (_) {}
+    }
+
+    async function copyTextToClipboard(text) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (prevFocus && typeof prevFocus.focus === 'function') {
+          prevFocus.focus({ preventScroll: true });
+        }
+        return Boolean(ok);
+      } catch (_) {
+        if (prevFocus && typeof prevFocus.focus === 'function') {
+          prevFocus.focus({ preventScroll: true });
+        }
+        return false;
+      }
+    }
+
+    function flashCopyButton(btn, successText = '✓ Másolva') {
+      if (!btn) return;
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.textContent;
+      }
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.textContent = successText;
+      btn._copyTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.origText;
+        btn._copyTimer = null;
+      }, 1700);
+    }
+
+    function setSeedModalFeedback(type, message, extraLink = null) {
+      const box = document.getElementById('seedModalFeedback');
+      if (!box) return;
+      if (!type || !message) {
+        box.className = 'hidden rounded-xl px-3 py-2 text-xs';
+        box.textContent = '';
+        return;
+      }
+      const styles = {
+        error: 'rounded-xl px-3 py-2.5 text-xs bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200 space-y-2',
+        warn: 'rounded-xl px-3 py-2.5 text-xs bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 space-y-2',
+        success: 'rounded-xl px-3 py-2.5 text-xs bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 space-y-2',
+      };
+      box.className = styles[type] || styles.warn;
+      box.textContent = '';
+      const msgP = document.createElement('p');
+      msgP.textContent = message;
+      box.appendChild(msgP);
+      if (extraLink && extraLink.href && extraLink.label) {
+        const a = document.createElement('a');
+        a.href = extraLink.href;
+        a.textContent = extraLink.label;
+        a.className = 'inline-flex items-center gap-1.5 font-display font-medium px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition';
+        box.appendChild(a);
+      }
+    }
+
+    function hasUnappliedConfigChanges() {
+      if (!currentExam || !currentExam.config || typeof readConfigFromUI !== 'function') return false;
+      return encodeShareCode('CHK', readConfigFromUI()) !== encodeShareCode('CHK', currentExam.config);
+    }
+
+    function hasUserEnteredAnswers() {
+      const form = document.getElementById('examForm');
+      if (!form) return false;
+      const inputs = form.querySelectorAll('input');
+      for (const inp of inputs) {
+        if (inp.type === 'radio' || inp.type === 'checkbox') {
+          if (inp.checked) return true;
+        } else if (String(inp.value || '').trim() !== '') {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function syncExportConfigToCurrentExam() {
+      if (!currentExam || typeof readConfigFromUI !== 'function') return;
+      const uiCfg = normalizeSeedConfig(readConfigFromUI());
+      currentExam.config = {
+        ...currentExam.config,
+        delimiter: uiCfg.delimiter,
+        padMode: uiCfg.padMode,
+      };
+      currentExam.shareCode = encodeShareCode(currentExam.seedCore, currentExam.config);
+      currentExam.configSummary = describeConfigSummary(currentExam.config);
+      updateSeedUI(currentExam);
+      if (currentExam.isSharedSeed) {
+        syncUrlSeedParam(currentExam.shareCode);
+      }
+    }
+
+    function updateShareUnappliedBanner() {
+      const banner = document.getElementById('shareUnappliedBanner');
+      if (!banner) return;
+      banner.classList.toggle('hidden', !hasUnappliedConfigChanges());
+    }
+
+    function updateSeedUI(exam) {
+      if (!exam) return;
+      const badge = document.getElementById('examSeedBadge');
+      const dot = document.getElementById('shareActiveDot');
+      const codeInput = document.getElementById('shareCodeDisplay');
+      const linkInput = document.getElementById('shareLinkDisplay');
+      const statusBadge = document.getElementById('shareModalStatusBadge');
+      const cfgSummary = document.getElementById('shareConfigSummary');
+
+      if (badge) {
+        badge.innerHTML = '';
+        const txt = document.createElement('span');
+        txt.className = 'truncate';
+        txt.textContent = `#${exam.shareCode}`;
+        badge.appendChild(txt);
+        badge.title = `${exam.shareCode} — ${exam.configSummary || 'Alapértelmezett beállítások'}`;
+        badge.className = exam.isSharedSeed
+          ? 'inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 hover:border-emerald-400 dark:hover:border-emerald-600 px-2.5 py-1 rounded-full transition'
+          : 'inline-flex items-center gap-1.5 max-w-full truncate text-xs font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 px-2.5 py-1 rounded-full transition';
+      }
+      if (dot) dot.classList.toggle('hidden', !exam.isSharedSeed);
+      if (codeInput) codeInput.value = exam.shareCode;
+      if (linkInput) linkInput.value = buildShareUrl(exam.shareCode);
+      if (cfgSummary) {
+        const sumText = exam.configSummary || 'Alapértelmezett beállítások';
+        cfgSummary.textContent = sumText;
+        cfgSummary.title = sumText;
+      }
+      if (statusBadge) {
+        statusBadge.textContent = exam.isSharedSeed ? 'Megosztott seed' : 'Véletlen';
+        statusBadge.className = exam.isSharedSeed
+          ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+          : 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+      }
+      updateShareUnappliedBanner();
+    }
+
+    let lastFocusedBeforeModal = null;
+
+    function openShareModal(keepFeedback = false) {
+      closeAllCustomDropdowns();
+      const overlay = document.getElementById('shareModalOverlay');
+      const panel = document.getElementById('shareModalPanel');
+      const btn = document.getElementById('shareModalBtn');
+      if (!overlay || !panel) return;
+      lastFocusedBeforeModal = document.activeElement;
+
+      if (!keepFeedback) setSeedModalFeedback(null, '');
+
+      if (currentExam && hasUnappliedConfigChanges()) {
+        if (!hasUserEnteredAnswers() && typeof applyCurrentConfigPreservingSeed === 'function') {
+          applyCurrentConfigPreservingSeed();
+          if (!keepFeedback) {
+            setSeedModalFeedback('success', 'A módosított beállítások frissültek a feladatban és a linkben.');
+          }
+        }
+      }
+
+      if (currentExam) updateSeedUI(currentExam);
+      overlay.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        panel.classList.remove('opacity-0', '-translate-y-2');
+        panel.classList.add('opacity-100', 'translate-y-0');
+      });
+      const copyBtn = document.getElementById('copySeedCodeBtn');
+      if (copyBtn) copyBtn.focus({ preventScroll: true });
+    }
+
+    function closeShareModal() {
+      const overlay = document.getElementById('shareModalOverlay');
+      const panel = document.getElementById('shareModalPanel');
+      const btn = document.getElementById('shareModalBtn');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (panel) {
+        panel.classList.add('opacity-0', '-translate-y-2');
+        panel.classList.remove('opacity-100', 'translate-y-0');
+      }
+      overlay.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+        lastFocusedBeforeModal.focus({ preventScroll: true });
+      }
+      lastFocusedBeforeModal = null;
+    }
 
     // =========================================================================
     // 2. HIGH-PRECISION STATISTICAL ENGINE (Scales cleanly past 256x256 / 512x512)
@@ -817,17 +1706,17 @@
       if (p < plow) {
         q = Math.sqrt(-2 * Math.log(p));
         return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-               ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+          ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
       }
       if (phigh < p) {
         q = Math.sqrt(-2 * Math.log(1 - p));
         return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-                 ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+          ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
       }
       q = p - 0.5;
       r = q * q;
       return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
-             (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
     }
 
     function chi2CritRight(alpha, df) {
@@ -862,8 +1751,11 @@
 
     function parseHuFloat(raw) {
       if (typeof raw !== 'string') return NaN;
-      const cleaned = raw.trim().replace(/\s+/g, '').replace('%', '').replace(',', '.');
+      let cleaned = raw.trim().replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\s\u00A0\u202F]+/g, '').replace('%', '');
       if (cleaned === '') return NaN;
+      if (cleaned.includes(',')) {
+        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      }
       const num = Number(cleaned);
       return Number.isFinite(num) ? num : NaN;
     }
@@ -871,8 +1763,8 @@
     // Fast O(1) per-cell Poisson / Normal-approx count sampler (runs 256x256 in ~3ms!)
     function randn() {
       let u = 0, v = 0;
-      while (u === 0) u = Math.random();
-      while (v === 0) v = Math.random();
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
       return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     }
 
@@ -884,7 +1776,7 @@
         let p = 1.0;
         do {
           k++;
-          p *= Math.random();
+          p *= rng();
         } while (p > L);
         return k - 1;
       }
@@ -1210,7 +2102,7 @@
 
     function shuffleArray(arr) {
       for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rng() * (i + 1));
         const tmp = arr[i];
         arr[i] = arr[j];
         arr[j] = tmp;
@@ -1324,12 +2216,12 @@
         }
       } else {
         for (let i = 0; i < r; i++) {
-          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.sin(i * 0.37 + 0.5)) * (0.85 + 0.3 * Math.random());
+          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.sin(i * 0.37 + 0.5)) * (0.85 + 0.3 * rng());
           rowW[i] = w;
           sumRW += w;
         }
         for (let j = 0; j < c; j++) {
-          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.cos(j * 0.31 + 0.2)) * (0.85 + 0.3 * Math.random());
+          const w = 0.65 + 0.70 * (0.5 + 0.5 * Math.cos(j * 0.31 + 0.2)) * (0.85 + 0.3 * rng());
           colW[j] = w;
           sumCW += w;
         }
@@ -1339,7 +2231,7 @@
       for (let i = 0; i < r; i++) rowW[i] = 0.78 * (rowW[i] / sumRW) + 0.22 * (1 / r);
       for (let j = 0; j < c; j++) colW[j] = 0.78 * (colW[j] / sumCW) + 0.22 * (1 / c);
 
-      const strength = dependent ? (0.26 + Math.random() * 0.45) : 0.0;
+      const strength = dependent ? (0.26 + rng() * 0.45) : 0.0;
       const useScenarioWeights = r <= scenario.weights.length && c <= scenario.weights[0].length;
       let scenSum = 0;
       if (useScenarioWeights) {
@@ -1351,7 +2243,7 @@
       // Build unnormalized expected intensity matrix
       const rawP = new Array(r);
       let totalP = 0;
-      const phaseShift = Math.random() * Math.PI;
+      const phaseShift = rng() * Math.PI;
       for (let i = 0; i < r; i++) {
         const rowArr = new Float64Array(c);
         const u = i / Math.max(1, r - 1) - 0.5;
@@ -1362,7 +2254,7 @@
             pVal = indep;
           } else if (useScenarioWeights) {
             const assoc = scenario.weights[i][j] / scenSum;
-            pVal = ((1 - strength) * indep + strength * assoc) * (0.95 + 0.10 * Math.random());
+            pVal = ((1 - strength) * indep + strength * assoc) * (0.95 + 0.10 * rng());
           } else {
             // Smooth diagonal/ridge correlation for arbitrary r x c (e.g. 256x256)
             const v = j / Math.max(1, c - 1) - 0.5;
@@ -1396,8 +2288,8 @@
       let guard = 0;
       while (diff !== 0 && guard < Math.min(200000, Math.abs(diff) * 4 + 100)) {
         guard++;
-        const ri = Math.floor(Math.random() * r);
-        const ci = Math.floor(Math.random() * c);
+        const ri = Math.floor(rng() * r);
+        const ci = Math.floor(rng() * c);
         if (diff > 0) {
           obs[ri][ci]++;
           diff--;
@@ -1422,7 +2314,7 @@
       let pSum = partsProbs.reduce((a, b) => a + b, 0);
       for (let i = 0; i < k - 1; i++) {
         const share = partsProbs[i] / pSum;
-        const noisy = Math.max(0, Math.min(rem, Math.round(rem * share * (0.9 + 0.2 * Math.random()))));
+        const noisy = Math.max(0, Math.min(rem, Math.round(rem * share * (0.9 + 0.2 * rng()))));
         out[i] = noisy;
         rem -= noisy;
         pSum -= partsProbs[i];
@@ -1432,300 +2324,329 @@
       return out;
     }
 
-    function generateExamInstance(config) {
-      const scenario = config.scenarioId === 'random'
-        ? SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)]
-        : SCENARIOS.find(s => s.id === config.scenarioId) || SCENARIOS[0];
+    function generateExamInstance(config, seedMeta = {}) {
+      const normalizedCfg = normalizeSeedConfig(config);
+      const seedCore = (seedMeta && seedMeta.seedCore) ? seedMeta.seedCore : generateRandomSeedCore();
+      const shareCode = encodeShareCode(seedCore, normalizedCfg);
+      const isSharedSeed = Boolean(seedMeta && seedMeta.isSharedSeed);
+      const configSummary = describeConfigSummary(normalizedCfg);
 
-      const r = config.randomDim
-        ? (3 + Math.floor(Math.random() * 3))
-        : Math.max(2, Math.min(512, Math.round(Number(config.rows) || 4)));
-      const c = config.randomDim
-        ? (3 + Math.floor(Math.random() * 3))
-        : Math.max(2, Math.min(512, Math.round(Number(config.cols) || 4)));
+      const prevRng = activeRng;
+      activeRng = createSeededRng(`${PAGE_SEED_PREFIX}::${seedCore}`);
+      try {
+        const scenario = normalizedCfg.scenarioId === 'random'
+          ? SCENARIOS[Math.floor(rng() * SCENARIOS.length)]
+          : SCENARIOS.find(s => s.id === normalizedCfg.scenarioId) || SCENARIOS[0];
 
-      const alphaChoices = [0.10, 0.05, 0.01];
-      const alpha = config.alpha === 'random'
-        ? alphaChoices[Math.floor(Math.random() * alphaChoices.length)]
-        : Number(config.alpha);
+        const r = normalizedCfg.randomDim
+          ? (3 + Math.floor(rng() * 3))
+          : Math.max(2, Math.min(512, Math.round(Number(normalizedCfg.rows) || 4)));
+        const c = normalizedCfg.randomDim
+          ? (3 + Math.floor(rng() * 3))
+          : Math.max(2, Math.min(512, Math.round(Number(normalizedCfg.cols) || 4)));
 
-      const cells = r * c;
-      const minSafeN = Math.max(160, cells * 16);
-      let targetN;
-      if (config.autoN) {
-        if (cells <= 25) {
-          targetN = Math.max(minSafeN, Math.floor(900 + Math.random() * 1900));
+        const alphaChoices = [0.10, 0.05, 0.01];
+        const alpha = normalizedCfg.alpha === 'random'
+          ? alphaChoices[Math.floor(rng() * alphaChoices.length)]
+          : Number(normalizedCfg.alpha);
+
+        const cells = r * c;
+        const minSafeN = Math.max(160, cells * 16);
+        let targetN;
+        if (normalizedCfg.autoN) {
+          if (cells <= 25) {
+            targetN = Math.max(minSafeN, Math.floor(900 + rng() * 1900));
+          } else {
+            targetN = Math.floor(cells * (20 + rng() * 12));
+          }
         } else {
-          targetN = Math.floor(cells * (20 + Math.random() * 12));
+          targetN = Math.max(minSafeN, Math.round(Number(normalizedCfg.sampleSize) || 1200));
         }
-      } else {
-        targetN = Math.max(minSafeN, Math.round(Number(config.sampleSize) || 1200));
-      }
 
-      const targetDependent = config.relationMode === 'dependent'
-        ? true
-        : config.relationMode === 'independent'
-          ? false
-          : (Math.random() < 0.76);
+        const targetDependent = normalizedCfg.relationMode === 'dependent'
+          ? true
+          : normalizedCfg.relationMode === 'independent'
+            ? false
+            : (rng() < 0.76);
 
-      const rowCats = buildCategoryList(scenario.rows, r, scenario.rowPrefix, true);
-      const colCats = buildCategoryList(scenario.cols, c, scenario.colPrefix, false);
+        const rowCats = buildCategoryList(scenario.rows, r, scenario.rowPrefix, true);
+        const colCats = buildCategoryList(scenario.cols, c, scenario.colPrefix, false);
 
-      const maxAttempts = cells > 2500 ? 6 : 80;
-      let bestStats = null;
+        const maxAttempts = cells > 2500 ? 6 : 80;
+        let bestStats = null;
 
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const obs = sampleFastContingencyTable(r, c, targetN, scenario, targetDependent);
-        const stats = computeTableStats(obs, alpha);
-        bestStats = stats;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const obs = sampleFastContingencyTable(r, c, targetN, scenario, targetDependent);
+          const stats = computeTableStats(obs, alpha);
+          bestStats = stats;
 
-        if (stats.minExp < 5.2) continue;
-        if (Math.abs(stats.chi2 - stats.chi2Crit) < 0.4) continue;
+          if (stats.minExp < 5.2) continue;
+          if (Math.abs(stats.chi2 - stats.chi2Crit) < 0.4) continue;
 
-        if (targetDependent && stats.significant) {
-          // Check at least one |r_ij| > 2.1
-          let hasSigCell = false;
-          for (let i = 0; i < r && !hasSigCell; i++) {
-            for (let j = 0; j < c; j++) {
-              if (Math.abs(stats.res[i][j]) > 2.1) {
-                hasSigCell = true;
-                break;
+          if (targetDependent && stats.significant) {
+            // Check at least one |r_ij| > 2.1
+            let hasSigCell = false;
+            for (let i = 0; i < r && !hasSigCell; i++) {
+              for (let j = 0; j < c; j++) {
+                if (Math.abs(stats.res[i][j]) > 2.1) {
+                  hasSigCell = true;
+                  break;
+                }
+              }
+            }
+            if (hasSigCell) break;
+          } else if (!targetDependent && !stats.significant) {
+            break;
+          }
+        }
+
+        // Ensure minExp >= 5 even on extreme edge cases by uniform boost if needed
+        if (bestStats.minExp < 5.0) {
+          const factor = Math.ceil(5.5 / Math.max(0.5, bestStats.minExp));
+          for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) bestStats.obs[i][j] *= factor;
+          }
+          bestStats = computeTableStats(bestStats.obs, alpha);
+        }
+
+        // Question 1: Empirical relative frequency (%)
+        const askRow = rng() < 0.65;
+        const q1Index = askRow ? Math.floor(rng() * r) : Math.floor(rng() * c);
+        const q1Phrase = askRow ? rowCats[q1Index].q1 : colCats[q1Index].q1;
+        const q1Count = askRow ? bestStats.rowSums[q1Index] : bestStats.colSums[q1Index];
+        const q1ExactPct = (q1Count / bestStats.N) * 100;
+
+        // Question 4: Hypothesis decision options
+        const q4Options = [
+          {
+            text: 'Nincs összefüggés, mert a kritikus érték nagyobb, mint a számított.',
+            isCorrect: !bestStats.significant,
+          },
+          {
+            text: 'Összefüggés van, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
+            isCorrect: bestStats.significant,
+          },
+          {
+            text: 'Nincs összefüggés, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
+            isCorrect: false,
+          },
+          {
+            text: 'Összefüggés van, mert a számított khi-négyzet értéke kisebb, mint a kritikus.',
+            isCorrect: false,
+          },
+        ];
+
+        // Question 8 + Top residuals collection (bounded memory/time even at 256x256!)
+        const sigCells = [];
+        const nonSigSample = [];
+        const topResiduals = [];
+
+        for (let i = 0; i < r; i++) {
+          for (let j = 0; j < c; j++) {
+            const val = bestStats.res[i][j];
+            const absV = Math.abs(val);
+            if (absV > 2.0) {
+              if (sigCells.length < 250) sigCells.push({ i, j, val });
+            } else if (absV < 1.85 && nonSigSample.length < 120) {
+              // Reservoir-ish sampling for non-sig pool
+              if (cells <= 400 || rng() < 120 / cells) {
+                nonSigSample.push({ i, j, val });
+              }
+            }
+            if (topResiduals.length < 10) {
+              topResiduals.push({ i, j, val, absV });
+              topResiduals.sort((a, b) => b.absV - a.absV);
+            } else if (absV > topResiduals[9].absV) {
+              topResiduals[9] = { i, j, val, absV };
+              topResiduals.sort((a, b) => b.absV - a.absV);
+            }
+          }
+        }
+
+        const makeStatement = (i, j, dir) =>
+          `${rowCats[i].q8} ${colCats[j].q8} szignifikánsan ${dir}.`;
+
+        const q8Options = [];
+        if (sigCells.length > 0) {
+          const chosen = sigCells[Math.floor(rng() * sigCells.length)];
+          const trueDir = chosen.val > 2 ? 'nagyobb' : 'kisebb';
+          const oppDir = chosen.val > 2 ? 'kisebb' : 'nagyobb';
+
+          q8Options.push({
+            text: makeStatement(chosen.i, chosen.j, trueDir),
+            isCorrect: true,
+            detail: `r = ${fmtHu(chosen.val, 2)} (${chosen.val > 2 ? '> +2' : '< −2'}, valóban szignifikánsan ${trueDir})`,
+          });
+          q8Options.push({
+            text: makeStatement(chosen.i, chosen.j, oppDir),
+            isCorrect: false,
+            detail: `r = ${fmtHu(chosen.val, 2)} (ellentétes irány)`,
+          });
+
+          const falseCandidates = [];
+          for (const item of nonSigSample) {
+            if (item.i === chosen.i && item.j === chosen.j) continue;
+            const dir = rng() < 0.5 ? 'nagyobb' : 'kisebb';
+            falseCandidates.push({
+              text: makeStatement(item.i, item.j, dir),
+              isCorrect: false,
+              detail: `r = ${fmtHu(item.val, 2)} (|r| ≤ 2, nem szignifikáns)`,
+            });
+          }
+          // Fallback scan if virtually every cell was |r| > 2 in an extreme synthetic case
+          if (falseCandidates.length < 4) {
+            for (let i = 0; i < r && falseCandidates.length < 8; i++) {
+              for (let j = 0; j < c && falseCandidates.length < 8; j++) {
+                if (i === chosen.i && j === chosen.j) continue;
+                const v = bestStats.res[i][j];
+                const wrongDir = v > 0 ? 'kisebb' : 'nagyobb';
+                falseCandidates.push({
+                  text: makeStatement(i, j, wrongDir),
+                  isCorrect: false,
+                  detail: `r = ${fmtHu(v, 2)} (hamis állítás)`,
+                });
               }
             }
           }
-          if (hasSigCell) break;
-        } else if (!targetDependent && !stats.significant) {
-          break;
-        }
-      }
-
-      // Ensure minExp >= 5 even on extreme edge cases by uniform boost if needed
-      if (bestStats.minExp < 5.0) {
-        const factor = Math.ceil(5.5 / Math.max(0.5, bestStats.minExp));
-        for (let i = 0; i < r; i++) {
-          for (let j = 0; j < c; j++) bestStats.obs[i][j] *= factor;
-        }
-        bestStats = computeTableStats(bestStats.obs, alpha);
-      }
-
-      // Question 1: Empirical relative frequency (%)
-      const askRow = Math.random() < 0.65;
-      const q1Index = askRow ? Math.floor(Math.random() * r) : Math.floor(Math.random() * c);
-      const q1Phrase = askRow ? rowCats[q1Index].q1 : colCats[q1Index].q1;
-      const q1Count = askRow ? bestStats.rowSums[q1Index] : bestStats.colSums[q1Index];
-      const q1ExactPct = (q1Count / bestStats.N) * 100;
-
-      // Question 4: Hypothesis decision options
-      const q4Options = [
-        {
-          text: 'Nincs összefüggés, mert a kritikus érték nagyobb, mint a számított.',
-          isCorrect: !bestStats.significant,
-        },
-        {
-          text: 'Összefüggés van, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
-          isCorrect: bestStats.significant,
-        },
-        {
-          text: 'Nincs összefüggés, mert a számított khi-négyzet értéke nagyobb, mint a kritikus.',
-          isCorrect: false,
-        },
-        {
-          text: 'Összefüggés van, mert a számított khi-négyzet értéke kisebb, mint a kritikus.',
-          isCorrect: false,
-        },
-      ];
-
-      // Question 8 + Top residuals collection (bounded memory/time even at 256x256!)
-      const sigCells = [];
-      const nonSigSample = [];
-      const topResiduals = [];
-
-      for (let i = 0; i < r; i++) {
-        for (let j = 0; j < c; j++) {
-          const val = bestStats.res[i][j];
-          const absV = Math.abs(val);
-          if (absV > 2.05) {
-            if (sigCells.length < 250) sigCells.push({ i, j, val });
-          } else if (absV < 1.85 && nonSigSample.length < 120) {
-            // Reservoir-ish sampling for non-sig pool
-            if (cells <= 400 || Math.random() < 120 / cells) {
-              nonSigSample.push({ i, j, val });
+          if (rng() < 0.3) {
+            falseCandidates.push({
+              text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
+              isCorrect: false,
+              detail: 'Hamis, mert van |r| > 2 cella.',
+            });
+          }
+          shuffleArray(falseCandidates);
+          const used = new Set(q8Options.map(o => o.text));
+          for (const cand of falseCandidates) {
+            if (!used.has(cand.text)) {
+              q8Options.push(cand);
+              used.add(cand.text);
             }
+            if (q8Options.length === 4) break;
           }
-          if (topResiduals.length < 10) {
-            topResiduals.push({ i, j, val, absV });
-            topResiduals.sort((a, b) => b.absV - a.absV);
-          } else if (absV > topResiduals[9].absV) {
-            topResiduals[9] = { i, j, val, absV };
-            topResiduals.sort((a, b) => b.absV - a.absV);
-          }
-        }
-      }
-
-      const makeStatement = (i, j, dir) =>
-        `${rowCats[i].q8} ${colCats[j].q8} szignifikánsan ${dir}.`;
-
-      const q8Options = [];
-      if (sigCells.length > 0) {
-        const chosen = sigCells[Math.floor(Math.random() * sigCells.length)];
-        const trueDir = chosen.val > 2 ? 'nagyobb' : 'kisebb';
-        const oppDir = chosen.val > 2 ? 'kisebb' : 'nagyobb';
-
-        q8Options.push({
-          text: makeStatement(chosen.i, chosen.j, trueDir),
-          isCorrect: true,
-          detail: `r = ${fmtHu(chosen.val, 2)} (${chosen.val > 2 ? '> +2' : '< −2'}, valóban szignifikánsan ${trueDir})`,
-        });
-        q8Options.push({
-          text: makeStatement(chosen.i, chosen.j, oppDir),
-          isCorrect: false,
-          detail: `r = ${fmtHu(chosen.val, 2)} (ellentétes irány)`,
-        });
-
-        const falseCandidates = [];
-        for (const item of nonSigSample) {
-          if (item.i === chosen.i && item.j === chosen.j) continue;
-          const dir = Math.random() < 0.5 ? 'nagyobb' : 'kisebb';
-          falseCandidates.push({
-            text: makeStatement(item.i, item.j, dir),
-            isCorrect: false,
-            detail: `r = ${fmtHu(item.val, 2)} (|r| ≤ 2, nem szignifikáns)`,
-          });
-        }
-        // Fallback scan if virtually every cell was |r| > 2 in an extreme synthetic case
-        if (falseCandidates.length < 4) {
-          for (let i = 0; i < r && falseCandidates.length < 8; i++) {
-            for (let j = 0; j < c && falseCandidates.length < 8; j++) {
-              if (i === chosen.i && j === chosen.j) continue;
-              const v = bestStats.res[i][j];
-              const wrongDir = v > 0 ? 'kisebb' : 'nagyobb';
-              falseCandidates.push({
-                text: makeStatement(i, j, wrongDir),
-                isCorrect: false,
-                detail: `r = ${fmtHu(v, 2)} (hamis állítás)`,
-              });
-            }
-          }
-        }
-        if (Math.random() < 0.3) {
-          falseCandidates.push({
-            text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
-            isCorrect: false,
-            detail: 'Hamis, mert van |r| > 2 cella.',
-          });
-        }
-        shuffleArray(falseCandidates);
-        const used = new Set(q8Options.map(o => o.text));
-        for (const cand of falseCandidates) {
-          if (!used.has(cand.text)) {
-            q8Options.push(cand);
-            used.add(cand.text);
-          }
-          if (q8Options.length === 4) break;
-        }
-      } else {
-        q8Options.push({
-          text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
-          isCorrect: true,
-          detail: 'Igaz, minden cellában −2 ≤ r ≤ +2.',
-        });
-        shuffleArray(nonSigSample);
-        for (let m = 0; m < 3 && m < nonSigSample.length; m++) {
-          const it = nonSigSample[m];
+        } else {
           q8Options.push({
-            text: makeStatement(it.i, it.j, Math.random() < 0.5 ? 'nagyobb' : 'kisebb'),
-            isCorrect: false,
-            detail: `r = ${fmtHu(it.val, 2)} (|r| ≤ 2)`,
+            text: 'Egyik vizsgált kategóriapárnál sem tér el szignifikánsan a tapasztalati gyakoriság a várttól.',
+            isCorrect: true,
+            detail: 'Igaz, minden cellában −2 ≤ r ≤ +2.',
           });
-        }
-      }
-      shuffleArray(q8Options);
-
-      // Build CSV with ALWAYS-PRESENT `gyakorisag` column!
-      // When extraVars == 0: exact `rowHeader;colHeader;gyakorisag` format (r * c rows, just like user's example!).
-      // When extraVars > 0 (and table isn't extreme): splits each cell's frequency across the extra variable levels,
-      // keeping `gyakorisag` at the end so Excel PivotTable `Összeg / gyakorisag` reconstructs `obs[i][j]`!
-      let extraCount = Number(config.extraVars) || 0;
-      if (cells > 10000 && extraCount > 0) {
-        // Keep CSV row count reasonable on huge 256x256 tables
-        extraCount = 0;
-      }
-      const chosenDistractors = scenario.distractors.slice(0, extraCount);
-
-      const csvHeaders = [
-        scenario.rowHeader,
-        scenario.colHeader,
-        ...chosenDistractors.map(d => d.name),
-        'gyakorisag',
-      ];
-
-      const csvRows = [];
-      if (extraCount === 0) {
-        for (let i = 0; i < r; i++) {
-          const rLabel = rowCats[i].label;
-          for (let j = 0; j < c; j++) {
-            csvRows.push([rLabel, colCats[j].label, String(bestStats.obs[i][j])]);
-          }
-        }
-      } else {
-        // Recursive cartesian split across distractor levels
-        const splitAcrossDistractors = (totalCnt, distIdx, prefixCols) => {
-          if (distIdx >= chosenDistractors.length) {
-            if (totalCnt > 0) {
-              csvRows.push([...prefixCols, String(totalCnt)]);
-            }
-            return;
-          }
-          const d = chosenDistractors[distIdx];
-          const parts = partitionInteger(totalCnt, d.probs);
-          for (let m = 0; m < d.values.length; m++) {
-            if (parts[m] > 0) {
-              splitAcrossDistractors(parts[m], distIdx + 1, [...prefixCols, d.values[m]]);
+          if (nonSigSample.length < 3) {
+            const seen = new Set(nonSigSample.map(it => `${it.i},${it.j}`));
+            for (let i = 0; i < r && nonSigSample.length < 6; i++) {
+              for (let j = 0; j < c && nonSigSample.length < 6; j++) {
+                const key = `${i},${j}`;
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  nonSigSample.push({ i, j, val: bestStats.res[i][j] });
+                }
+              }
             }
           }
+          shuffleArray(nonSigSample);
+          for (let m = 0; m < 3 && m < nonSigSample.length; m++) {
+            const it = nonSigSample[m];
+            q8Options.push({
+              text: makeStatement(it.i, it.j, rng() < 0.5 ? 'nagyobb' : 'kisebb'),
+              isCorrect: false,
+              detail: `r = ${fmtHu(it.val, 2)} (|r| ≤ 2)`,
+            });
+          }
+        }
+        shuffleArray(q8Options);
+
+        // Build CSV with ALWAYS-PRESENT `gyakorisag` column!
+        // When extraVars == 0: exact `rowHeader;colHeader;gyakorisag` format (r * c rows, just like user's example!).
+        // When extraVars > 0 (and table isn't extreme): splits each cell's frequency across the extra variable levels,
+        // keeping `gyakorisag` at the end so Excel PivotTable `Összeg / gyakorisag` reconstructs `obs[i][j]`!
+        let extraCount = Number(normalizedCfg.extraVars) || 0;
+        if (cells > 10000 && extraCount > 0) {
+          // Keep CSV row count reasonable on huge 256x256 tables
+          extraCount = 0;
+        }
+        const chosenDistractors = scenario.distractors.slice(0, extraCount);
+
+        const csvHeaders = [
+          scenario.rowHeader,
+          scenario.colHeader,
+          ...chosenDistractors.map(d => d.name),
+          'gyakorisag',
+        ];
+
+        const csvRows = [];
+        if (extraCount === 0) {
+          for (let i = 0; i < r; i++) {
+            const rLabel = rowCats[i].label;
+            for (let j = 0; j < c; j++) {
+              csvRows.push([rLabel, colCats[j].label, String(bestStats.obs[i][j])]);
+            }
+          }
+        } else {
+          // Recursive cartesian split across distractor levels
+          const splitAcrossDistractors = (totalCnt, distIdx, prefixCols) => {
+            if (distIdx >= chosenDistractors.length) {
+              if (totalCnt > 0) {
+                csvRows.push([...prefixCols, String(totalCnt)]);
+              }
+              return;
+            }
+            const d = chosenDistractors[distIdx];
+            const parts = partitionInteger(totalCnt, d.probs);
+            for (let m = 0; m < d.values.length; m++) {
+              if (parts[m] > 0) {
+                splitAcrossDistractors(parts[m], distIdx + 1, [...prefixCols, d.values[m]]);
+              }
+            }
+          };
+          for (let i = 0; i < r; i++) {
+            for (let j = 0; j < c; j++) {
+              splitAcrossDistractors(bestStats.obs[i][j], 0, [rowCats[i].label, colCats[j].label]);
+            }
+          }
+        }
+
+        const chi2R = round2(bestStats.chi2);
+        const altCramerV = Math.sqrt(chi2R / (bestStats.N * (Math.min(r, c) - 1)));
+        const altCsuprovT = Math.sqrt(chi2R / (bestStats.N * Math.sqrt(bestStats.df)));
+        const altContingencyC = Math.sqrt(chi2R / (chi2R + bestStats.N));
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dateSlug = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
+        return {
+          createdAt: now,
+          dateSlug,
+          seedCore,
+          shareCode,
+          isSharedSeed,
+          config: normalizedCfg,
+          configSummary,
+          scenario,
+          rowCats,
+          colCats,
+          stats: bestStats,
+          topResiduals,
+          q1: {
+            askRow,
+            index: q1Index,
+            phrase: q1Phrase,
+            count: q1Count,
+            exactPct: q1ExactPct,
+            rounded: round2(q1ExactPct),
+          },
+          q4Options,
+          q8Options,
+          altRounded: {
+            cramerV: round2(altCramerV),
+            csuprovT: round2(altCsuprovT),
+            contingencyC: round2(altContingencyC),
+          },
+          csvHeaders,
+          csvRows,
         };
-        for (let i = 0; i < r; i++) {
-          for (let j = 0; j < c; j++) {
-            splitAcrossDistractors(bestStats.obs[i][j], 0, [rowCats[i].label, colCats[j].label]);
-          }
-        }
+      } finally {
+        activeRng = prevRng;
       }
-
-      const chi2R = round2(bestStats.chi2);
-      const altCramerV = Math.sqrt(chi2R / (bestStats.N * (Math.min(r, c) - 1)));
-      const altCsuprovT = Math.sqrt(chi2R / (bestStats.N * Math.sqrt(bestStats.df)));
-      const altContingencyC = Math.sqrt(chi2R / (chi2R + bestStats.N));
-
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const dateSlug = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
-
-      return {
-        createdAt: now,
-        dateSlug,
-        scenario,
-        rowCats,
-        colCats,
-        stats: bestStats,
-        topResiduals,
-        q1: {
-          askRow,
-          index: q1Index,
-          phrase: q1Phrase,
-          count: q1Count,
-          exactPct: q1ExactPct,
-          rounded: round2(q1ExactPct),
-        },
-        q4Options,
-        q8Options,
-        altRounded: {
-          cramerV: round2(altCramerV),
-          csuprovT: round2(altCsuprovT),
-          contingencyC: round2(altContingencyC),
-        },
-        csvHeaders,
-        csvRows,
-      };
     }
 
     // =========================================================================
@@ -1826,6 +2747,35 @@
       };
     }
 
+    function applyConfigToUI(config) {
+      const cfg = normalizeSeedConfig(config);
+      customDropdownRegistry.get('scenarioDropdown')?.setValue(cfg.scenarioId, true);
+      customDropdownRegistry.get('alphaDropdown')?.setValue(cfg.alpha, true);
+      customDropdownRegistry.get('extraVarsDropdown')?.setValue(cfg.extraVars, true);
+      customDropdownRegistry.get('relationModeDropdown')?.setValue(cfg.relationMode, true);
+      customDropdownRegistry.get('delimiterDropdown')?.setValue(cfg.delimiter, true);
+      customDropdownRegistry.get('csvPadDropdown')?.setValue(cfg.padMode, true);
+
+      const rowsInput = document.getElementById('rowsInput');
+      const colsInput = document.getElementById('colsInput');
+      const randomDimCb = document.getElementById('randomDimCheckbox');
+      if (rowsInput) rowsInput.value = cfg.rows;
+      if (colsInput) colsInput.value = cfg.cols;
+      if (randomDimCb) {
+        randomDimCb.checked = Boolean(cfg.randomDim);
+        randomDimCb.dispatchEvent(new Event('change'));
+      }
+
+      const nInput = document.getElementById('sampleSizeInput');
+      const autoNCb = document.getElementById('autoNCheckbox');
+      if (nInput) nInput.value = cfg.sampleSize;
+      if (autoNCb) {
+        autoNCb.checked = Boolean(cfg.autoN);
+        autoNCb.dispatchEvent(new Event('change'));
+      }
+      updateCsvPreviewUI();
+    }
+
     function updateCsvPreviewUI() {
       if (!currentExam) return;
       const delim = customDropdownRegistry.get('delimiterDropdown').getValue();
@@ -1847,6 +2797,7 @@
 
       const alphaPct = Math.round(exam.stats.alpha * 100);
       document.getElementById('examBadge').textContent = `Vizsgafeladat #${examCounter}`;
+      updateSeedUI(exam);
       document.getElementById('datasetMetaBadge').textContent =
         `${exam.stats.r}×${exam.stats.c} tábla (df = ${exam.stats.df.toLocaleString('hu-HU')}) • Σ gyakoriság = ${exam.stats.N.toLocaleString('hu-HU')}`;
 
@@ -2222,7 +3173,7 @@
             <p class="font-display font-semibold text-base">Eredmény: ${correctCount} / 8 pont (${pct}%)</p>
             <p class="text-xs opacity-80 mt-0.5">Alább megnyílt a teljes kontingenciatábla, az elméleti gyakoriságok és a Pearson-maradékok levezetése.</p>
           </div>
-          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-current/15">
+          <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-zinc-300 dark:border-zinc-700">
             Idő: ${document.getElementById('timerDisplay').textContent}
           </span>
         </div>
@@ -2250,7 +3201,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function copyCSVToClipboard() {
@@ -2259,14 +3210,8 @@
       const padMode = customDropdownRegistry.get('csvPadDropdown').getValue();
       const text = formatCsvLines(currentExam, delim, padMode, null).join('\n');
       const btn = document.getElementById('copyCsvBtn');
-      try {
-        await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = '✓ Vágólapra másolva';
-        setTimeout(() => { btn.textContent = orig; }, 1800);
-      } catch (_) {
-        btn.textContent = 'Másolás nem sikerült';
-      }
+      const ok = await copyTextToClipboard(text);
+      flashCopyButton(btn, ok ? '✓ Vágólapra másolva' : 'Másolás nem sikerült');
     }
 
     function downloadAnswerHTML() {
@@ -2276,6 +3221,7 @@
       const correctQ4 = currentExam.q4Options.find(o => o.isCorrect).text;
       const correctQ8 = currentExam.q8Options.find(o => o.isCorrect);
       const exportCap = stats.r * stats.c > 2500 ? 24 : null;
+      const isDark = document.documentElement.classList.contains('dark');
 
       const qaRows = [
         { q: `1. Mennyi ${currentExam.q1.phrase} tapasztalati relatív gyakorisága százalékban?`, ans: fmtHu(round2(currentExam.q1.exactPct)), key: 'q1' },
@@ -2289,7 +3235,7 @@
       ];
 
       const reportHTML = `<!DOCTYPE html>
-<html lang="hu">
+<html lang="hu"${isDark ? ' class="dark"' : ''}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2300,6 +3246,7 @@
   <script src="https://cdn.tailwindcss.com"><\/script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -2325,56 +3272,56 @@
     });
   <\/script>
 </head>
-<body class="bg-zinc-50 text-zinc-900 font-sans py-12 px-6">
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans py-12 px-6">
   <main class="max-w-4xl mx-auto space-y-10">
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
-        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html</span>
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400 dark:text-zinc-500">
+        <span>MEGOLDÓKULCS • answer-${currentExam.dateSlug}.html • Seed: ${currentExam.shareCode}</span>
         <span>${stats.r}×${stats.c} tábla • N = ${stats.N} • df = ${stats.df} • α = ${alphaPct}%</span>
       </div>
-      <h1 class="font-display font-semibold text-2xl text-zinc-900">${currentExam.scenario.title}</h1>
-      <p class="text-sm text-zinc-700 leading-relaxed">
+      <h1 class="font-display font-semibold text-2xl text-zinc-900 dark:text-zinc-100">${currentExam.scenario.title}</h1>
+      <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
         Vizsgálja meg, hogy van-e összefüggés <strong>${currentExam.scenario.promptPair}</strong> között.
         A szignifikancia szint <strong>${alphaPct}%</strong>. Minden eredmény két tizedesjegyre kerekítve szerepel.
       </p>
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-5">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-5">
       <h2 class="font-display font-semibold text-lg">Vizsgakérdések és hivatalos válaszok</h2>
-      <div class="divide-y divide-zinc-100">
+      <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
         ${qaRows.map(r => {
-          const u = lastGradeReport && lastGradeReport.details[r.key];
-          const userCol = u
-            ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700' : 'text-rose-700'}">Saját válasz: ${u.user} ${u.ok ? '✓' : '✗'}</div>`
-            : '';
-          return `
+        const u = lastGradeReport && lastGradeReport.details[r.key];
+        const userCol = u
+          ? `<div class="text-xs font-mono mt-1 ${u.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">Saját válasz: ${escapeHtml(u.user)} ${u.ok ? '✓' : '✗'}</div>`
+          : '';
+        return `
             <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <div class="text-sm text-zinc-700 pr-4">${r.q}${userCol}</div>
-              <div class="font-mono font-semibold text-sm text-zinc-900 shrink-0">${r.ans}</div>
+              <div class="text-sm text-zinc-700 dark:text-zinc-300 pr-4">${r.q}${userCol}</div>
+              <div class="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100 shrink-0">${r.ans}</div>
             </div>
           `;
-        }).join('')}
+      }).join('')}
       </div>
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">1. Tapasztalati kontingenciatábla (fᵢⱼ)</h2>
       ${buildObservedTableHTML(currentExam, exportCap)}
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">2. Elméleti gyakoriságok (f*ᵢⱼ)</h2>
       ${buildExpectedTableHTML(currentExam, exportCap)}
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4 overflow-x-auto">
       <h2 class="font-display font-semibold text-lg">3. Pearson-féle maradékok (rᵢⱼ)</h2>
       ${buildResidualsTableHTML(currentExam, exportCap)}
     </div>
 
-    <div class="bg-white border border-zinc-200 rounded-2xl p-8 sm:p-10 space-y-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 sm:p-10 space-y-4">
       <h2 class="font-display font-semibold text-lg">Képletek</h2>
-      <div class="text-sm text-zinc-700 space-y-2 overflow-x-auto">
+      <div class="text-sm text-zinc-700 dark:text-zinc-300 space-y-2 overflow-x-auto">
         $$\\chi^2 = \\sum_{i=1}^{r}\\sum_{j=1}^{c} \\frac{(f_{ij}-f^*_{ij})^2}{f^*_{ij}} = ${fmtHu(stats.chi2, 4)}, \\qquad \\chi^2_{\\text{krit}} = ${fmtHu(stats.chi2Crit, 4)}, \\qquad p = ${fmtHu(stats.pValue, 6)}$$
         $$V = \\sqrt{\\frac{\\chi^2}{N(\\min(r,c)-1)}} = ${fmtHu(stats.cramerV, 4)}, \\qquad T = \\sqrt{\\frac{\\chi^2}{N\\sqrt{(r-1)(c-1)}}} = ${fmtHu(stats.csuprovT, 4)}, \\qquad C = \\sqrt{\\frac{\\chi^2}{\\chi^2+N}} = ${fmtHu(stats.contingencyC, 4)}$$
       </div>
@@ -2391,12 +3338,26 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // =========================================================================
     // 7. INITIALIZATION & EVENT WIRING
     // =========================================================================
+
+    function applyCurrentConfigPreservingSeed() {
+      if (!currentExam) return;
+      const prevWasShared = currentExam.isSharedSeed;
+      const prevSeedCore = currentExam.seedCore;
+      const cfg = normalizeSeedConfig(readConfigFromUI());
+      applyConfigToUI(cfg);
+      currentExam = generateExamInstance(cfg, {
+        seedCore: prevSeedCore,
+        isSharedSeed: prevWasShared,
+      });
+      syncUrlSeedParam(prevWasShared ? currentExam.shareCode : null);
+      renderExamToUI(currentExam);
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       // Mount all Custom Dropdowns
@@ -2449,7 +3410,10 @@
           { value: '\t', label: 'Tabulátor ( TSV )' },
         ],
         ';',
-        () => updateCsvPreviewUI()
+        () => {
+          updateCsvPreviewUI();
+          syncExportConfigToCurrentExam();
+        }
       );
 
       new CustomDropdown(
@@ -2459,7 +3423,10 @@
           { value: 'padded', label: 'Fix szélességre igazított oszlopok (szóközökkel)' },
         ],
         'compact',
-        () => updateCsvPreviewUI()
+        () => {
+          updateCsvPreviewUI();
+          syncExportConfigToCurrentExam();
+        }
       );
 
       // Dimension preset buttons & random checkbox
@@ -2517,7 +3484,20 @@
       syncNState();
 
       const triggerGenerate = () => {
-        currentExam = generateExamInstance(readConfigFromUI());
+        const cfg = normalizeSeedConfig(readConfigFromUI());
+        applyConfigToUI(cfg);
+        currentExam = generateExamInstance(cfg, { isSharedSeed: false });
+        syncUrlSeedParam(null);
+        renderExamToUI(currentExam);
+      };
+
+      const triggerSeededGenerate = parsed => {
+        applyConfigToUI(parsed.config);
+        currentExam = generateExamInstance(parsed.config, {
+          seedCore: parsed.seedCore,
+          isSharedSeed: true,
+        });
+        syncUrlSeedParam(currentExam.shareCode);
         renderExamToUI(currentExam);
       };
 
@@ -2526,13 +3506,90 @@
         triggerGenerate();
         document.getElementById('examSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      document.getElementById('configDetails')?.addEventListener('toggle', () => {
+        closeAllCustomDropdowns();
+      });
+
+      // Share & Seed Modal Wiring
+      document.getElementById('shareModalBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        const overlay = document.getElementById('shareModalOverlay');
+        if (overlay && !overlay.classList.contains('hidden')) {
+          closeShareModal();
+        } else {
+          openShareModal();
+        }
+      });
+      document.getElementById('examSeedBadge').addEventListener('click', () => openShareModal());
+      document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+      document.getElementById('applyPendingConfigBtn')?.addEventListener('click', () => {
+        applyCurrentConfigPreservingSeed();
+        setSeedModalFeedback('success', 'A beállítások alkalmazva lettek és a link frissült.');
+      });
+      document.getElementById('shareModalOverlay').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeShareModal();
+      });
+
+      ['shareCodeDisplay', 'shareLinkDisplay'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => el.select());
+        }
+      });
+
+      document.getElementById('copySeedCodeBtn').addEventListener('click', async e => {
+        if (!currentExam) return;
+        const ok = await copyTextToClipboard(currentExam.shareCode);
+        flashCopyButton(e.currentTarget, ok ? '✓ Kód másolva' : 'Nem sikerült');
+      });
+
+      document.getElementById('copyShareLinkBtn').addEventListener('click', async e => {
+        if (!currentExam) return;
+        const ok = await copyTextToClipboard(buildShareUrl(currentExam.shareCode));
+        flashCopyButton(e.currentTarget, ok ? '✓ Link másolva' : 'Nem sikerült');
+      });
+
+      document.getElementById('modalRandomGenerateBtn').addEventListener('click', () => {
+        triggerGenerate();
+        setSeedModalFeedback(null, '');
+        const seedInput = document.getElementById('seedLoadInput');
+        if (seedInput) seedInput.value = '';
+      });
+
+      document.getElementById('seedLoadForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const seedInput = document.getElementById('seedLoadInput');
+        const parsed = parseSeedInput(seedInput.value, readConfigFromUI());
+        if (!parsed.ok) {
+          if (parsed.crossPage) {
+            setSeedModalFeedback(
+              'warn',
+              `Ez a seed kód (${parsed.crossCode}) a(z) ${parsed.crossPage.label} gyakorlóhoz tartozik.`,
+              { href: parsed.targetHref, label: `Megnyitás a(z) ${parsed.crossPage.label} oldalon →` }
+            );
+          } else {
+            setSeedModalFeedback('error', parsed.error || 'Érvénytelen seed kód.');
+          }
+          return;
+        }
+        triggerSeededGenerate(parsed);
+        seedInput.value = '';
+        if (parsed.hadInvalidTokens) {
+          setSeedModalFeedback(
+            'warn',
+            `Betöltve (${currentExam.shareCode}), de néhány paraméter érvénytelen volt vagy korlátozva lett.`
+          );
+        } else {
+          setSeedModalFeedback('success', `Feladat betöltve ezzel a seeddel: ${currentExam.shareCode}`);
+        }
+      });
 
       document.getElementById('resetTimerBtn').addEventListener('click', startOrResetTimer);
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         try {
           localStorage.setItem('stat_zh_theme', isDark ? 'dark' : 'light');
-        } catch (e) {}
+        } catch (e) { }
       });
       window.addEventListener('storage', e => {
         if (e.key === 'stat_zh_theme') {
@@ -2574,9 +3631,37 @@
       document.getElementById('exportHtmlBtn').addEventListener('click', downloadAnswerHTML);
       document.getElementById('exportHtmlBtn2').addEventListener('click', downloadAnswerHTML);
 
-      // Generate initial dataset immediately
-      triggerGenerate();
+      // Generate initial dataset (honoring ?seed=... / #seed=... URL parameter if provided)
+      const urlSeedParam = getUrlSeedParam();
+      if (urlSeedParam !== null && urlSeedParam.trim() !== '') {
+        const parsedUrlSeed = parseSeedInput(urlSeedParam, DEFAULT_SEED_CONFIG);
+        if (parsedUrlSeed.ok) {
+          triggerSeededGenerate(parsedUrlSeed);
+          if (parsedUrlSeed.hadInvalidTokens) {
+            setSeedModalFeedback(
+              'warn',
+              `Betöltve (${currentExam.shareCode}), néhány paraméter érvénytelen volt vagy korlátozva lett.`
+            );
+            openShareModal(true);
+          }
+        } else if (parsedUrlSeed.crossPage) {
+          triggerGenerate();
+          setSeedModalFeedback(
+            'warn',
+            `Ez a link (${parsedUrlSeed.crossCode}) a(z) ${parsedUrlSeed.crossPage.label} gyakorlóhoz tartozik.`,
+            { href: parsedUrlSeed.targetHref, label: `Megnyitás a(z) ${parsedUrlSeed.crossPage.label} oldalon →` }
+          );
+          openShareModal(true);
+        } else {
+          triggerGenerate();
+          setSeedModalFeedback('error', parsedUrlSeed.error || 'Érvénytelen seed paraméter az URL-ben.');
+          openShareModal(true);
+        }
+      } else {
+        triggerGenerate();
+      }
     });
   </script>
 </body>
+
 </html>
